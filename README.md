@@ -31,9 +31,15 @@ git push -u origin main
 ### ขั้นตอนที่ 4 — ตั้งค่า Environment Variables
 ใน Railway Dashboard → Variables → เพิ่ม:
 ```
-ALLOWED_ORIGIN=https://your-frontend-domain.com
+JWT_SECRET=<สุ่มยาว ๆ อย่างน้อย 32 ตัวอักษร>   # สำคัญมาก! ถ้าไม่ตั้ง ผู้ใช้จะถูก logout ทุกครั้งที่ server restart
+ALLOWED_ORIGIN=https://print3dhub.net,https://www.print3dhub.net   # (ไม่บังคับ) จำกัดโดเมนที่เรียก API ได้
 NODE_ENV=production
+MONGODB_URI=...
+GOOGLE_CLIENT_ID=...
+CLOUDINARY_CLOUD_NAME=... / CLOUDINARY_API_KEY=... / CLOUDINARY_API_SECRET=...
+LINE_CHANNEL_TOKEN=... / LINE_ADMIN_USER_ID=...
 ```
+สร้าง JWT_SECRET ได้ด้วยคำสั่ง `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
 ### ขั้นตอนที่ 5 — Deploy
 Railway จะ build Docker image และ deploy อัตโนมัติ ใช้เวลาประมาณ 5-10 นาที
@@ -84,6 +90,16 @@ Slice ไฟล์ 3D และคืนค่าน้ำหนักและ�
 
 ---
 
+## ความปลอดภัย (อัปเดต ธ.ค. 2026)
+
+- `/slice` รัน slicer ด้วย `execFile` และตรวจค่าทุกตัว (ไม่ต่อ string เข้า shell แล้ว)
+- `/slice` คืน `slice_token` (ลายเซ็น HMAC ของน้ำหนัก/เวลา) — ตอนสั่งซื้อ server คำนวณราคาใหม่เองแล้วบันทึก `expectedPrice` / `priceVerified`
+  หน้า Admin จะขึ้น ✓ ถ้าราคาตรง, ⚠ ถ้าราคาที่ลูกค้าส่งมาไม่ตรง และ LINE แจ้งเตือนด้วย
+- `POST /orders` รับเฉพาะ field ที่กำหนด สถานะเริ่มต้นเป็น `pending` เสมอ
+- Coupon เก็บใน MongoDB (`GET/PUT /admin/coupons`, `POST /coupons/validate`) แทน localStorage
+  ⚠ coupon ที่เคยเพิ่มไว้ในเบราว์เซอร์ admin (localStorage) ต้องเพิ่มใหม่ในหน้า Admin → Coupon หนึ่งครั้ง
+- `/upload-file` ต้อง login, มี rate limit สำหรับ slice / upload / login / order
+
 ## การเชื่อมกับ Frontend
 
 เพิ่มโค้ดนี้ใน `print3d_quote.html` แทนการคำนวณ mock:
@@ -111,6 +127,10 @@ async function sliceFile(file, settings) {
 ```
 
 ---
+
+## Frontend
+
+หน้าเว็บ (GitHub Pages → print3dhub.net) แยกเป็น `index.html`, `css/style.css`, `js/app.js`
 
 ## โครงสร้างไฟล์
 
