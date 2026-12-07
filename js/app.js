@@ -387,7 +387,7 @@ function parseBin(buf,n,dv){const pos=new Float32Array(n*9),nor=new Float32Array
 function parseAsc(txt){const pos=[],nor=[];let nx=0,ny=0,nz=0;for(const ln of txt.split('\n')){const t=ln.trim();if(t.startsWith('facet normal')){const p=t.split(/\s+/);nx=+p[2];ny=+p[3];nz=+p[4];}else if(t.startsWith('vertex')){const p=t.split(/\s+/);pos.push(+p[1],+p[2],+p[3]);nor.push(nx,ny,nz);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nor),3));return g;}
 
 function loadModel(buf,fname){
-  document.getElementById('viewer-loading').style.display='flex';
+  setViewerStatus('กำลังโหลดโมเดล...');
   setTimeout(()=>{
     try{
       // buf เป็น STL เสมอ (STEP ถูกแปลงเป็น STL แล้ว) — เดิมไฟล์ที่ไม่ใช่ .stl จะได้กล่องปลอม 72×50×99
@@ -1622,15 +1622,14 @@ function addModels(files){
         // STEP → แปลงเป็น STL ในเบราว์เซอร์ (OpenCascade) เพื่อพรีวิวและส่งไป slice
         document.getElementById('upload-area').style.display='none';
         m.converting=true; renderModelsList();
-        showSliceStatus('กำลังแปลงไฟล์ STEP... (ครั้งแรกอาจใช้เวลาสักครู่)','loading');
-        stepToSTL(ev.target.result).then(stl=>{
+        stepToSTL(ev.target.result,f.name).then(stl=>{
           window._allSTLBuffers[id]=stl;
           m.converting=false;
-          if(!activeModelId||activeModelId===id) setActiveModel(id); else renderModelsList();
+          if(!activeModelId||activeModelId===id) setActiveModel(id); else { renderModelsList(); hideViewerStatus(); }
           showSliceStatus('แปลงไฟล์ STEP สำเร็จ — กดปุ่ม Estimated เพื่อคำนวณราคา','info');
         }).catch(err=>{
           console.error('[STEP]',err);
-          m.converting=false; m.convertError=true; renderModelsList();
+          m.converting=false; m.convertError=true; renderModelsList(); hideViewerStatus();
           showSliceStatus('⚠ เปิดไฟล์ STEP นี้ไม่ได้ — ลอง export เป็น STL แล้วอัปโหลดใหม่','error');
         });
       } else if(lower.endsWith('.stl')){
@@ -1680,21 +1679,59 @@ async function uploadFileToCloud(m){
 /* ============ STEP → STL (OpenCascade WASM, โหลดเฉพาะตอนมีไฟล์ STEP) ============ */
 const OCCT_BASE='https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/';
 let _occtPromise=null;
-function loadOcct(){
+// แสดงสถานะกลางจอตัวโชว์โมเดล — pct: ตัวเลข 0-100, 'busy' = แถบวิ่ง, null = ไม่มีแถบ
+function setViewerStatus(text,pct=null,sub=''){
+  const box=document.getElementById('viewer-loading'); if(!box) return;
+  box.style.display='flex';
+  const t=document.getElementById('viewer-loading-text'); if(t) t.textContent=text;
+  const s=document.getElementById('viewer-loading-sub'); if(s) s.textContent=sub;
+  const bar=document.getElementById('viewer-loading-bar'), fill=document.getElementById('viewer-loading-fill');
+  if(bar){
+    bar.style.display=pct===null?'none':'block';
+    bar.classList.toggle('indeterminate',pct==='busy');
+    if(fill&&typeof pct==='number') fill.style.width=Math.max(2,Math.min(100,pct))+'%';
+  }
+  const bb=document.getElementById('bb-time'); if(bb) bb.textContent=text+(typeof pct==='number'?` ${Math.round(pct)}%`:'');
+}
+function hideViewerStatus(){const b=document.getElementById('viewer-loading');if(b)b.style.display='none';}
+const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+
+// ดาวน์โหลดตัวแปลง (wasm ~7.6MB) เองเพื่อแสดง % ได้ — ครั้งต่อไปเบราว์เซอร์ใช้จากแคช
+async function fetchWithProgress(url,onPct){
+  const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+  const total=+r.headers.get('content-length')||7604031;
+  if(!r.body||!r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+  const reader=r.body.getReader(); const chunks=[]; let got=0;
+  for(;;){const {done,value}=await reader.read(); if(done)break; chunks.push(value); got+=value.length; onPct(Math.min(99,got/Math.max(total,got)*100));}
+  const out=new Uint8Array(got); let o=0; for(const c of chunks){out.set(c,o);o+=c.length;} return out;
+}
+function loadOcct(onPct){
   if(_occtPromise) return _occtPromise;
-  _occtPromise=new Promise((resolve,reject)=>{
-    const s=document.createElement('script');
-    s.src=OCCT_BASE+'occt-import-js.js';
-    s.onload=()=>occtimportjs({locateFile:f=>OCCT_BASE+f}).then(resolve,reject);
-    s.onerror=()=>reject(new Error('โหลดตัวอ่านไฟล์ STEP ไม่สำเร็จ'));
-    document.head.appendChild(s);
-  }).catch(e=>{_occtPromise=null;throw e;});
+  _occtPromise=(async()=>{
+    await new Promise((res,rej)=>{
+      if(window.occtimportjs) return res();
+      const s=document.createElement('script'); s.src=OCCT_BASE+'occt-import-js.js';
+      s.onload=res; s.onerror=()=>rej(new Error('โหลดตัวอ่านไฟล์ STEP ไม่สำเร็จ'));
+      document.head.appendChild(s);
+    });
+    let wasmBinary=null;
+    try{ wasmBinary=await fetchWithProgress(OCCT_BASE+'occt-import-js.wasm',p=>onPct&&onPct(p)); }catch(e){ console.warn('[STEP] wasm progress fetch failed, fallback',e); }
+    return occtimportjs(wasmBinary?{wasmBinary,locateFile:f=>OCCT_BASE+f}:{locateFile:f=>OCCT_BASE+f});
+  })().catch(e=>{_occtPromise=null;throw e;});
   return _occtPromise;
 }
-async function stepToSTL(arrayBuffer){
-  const occt=await loadOcct();
+async function stepToSTL(arrayBuffer,fname=''){
+  const label=fname?`“${fname}”`:'ไฟล์ STEP';
+  const firstTime=!_occtPromise;
+  setViewerStatus('กำลังเตรียมตัวแปลงไฟล์ STEP',firstTime?0:'busy',firstTime?'ครั้งแรกต้องดาวน์โหลดตัวแปลงประมาณ 7.6 MB ครั้งต่อไปจะเร็วขึ้น':'');
+  const occt=await loadOcct(p=>setViewerStatus('กำลังดาวน์โหลดตัวแปลงไฟล์ STEP',p,'ครั้งแรกต้องดาวน์โหลดประมาณ 7.6 MB ครั้งต่อไปจะเร็วขึ้น'));
+  const mb=(arrayBuffer.byteLength/1048576).toFixed(1);
+  setViewerStatus(`กำลังอ่านโมเดล ${label}`,'busy',`ไฟล์ ${mb} MB — ไฟล์ใหญ่หรือมีหลายชิ้นอาจใช้เวลาสักครู่ หน้าจออาจนิ่งไปชั่วขณะ ไม่ได้ค้างนะครับ`);
+  await nextPaint(); // ให้ข้อความขึ้นจอก่อนเริ่มอ่าน (ตอนอ่านเบราว์เซอร์จะไม่ว่างอัปเดตหน้าจอ)
   const res=occt.ReadStepFile(new Uint8Array(arrayBuffer),{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.001,angularDeflection:0.5});
   if(!res||!res.success||!res.meshes?.length) throw new Error('STEP ไม่มีรูปทรงที่อ่านได้');
+  setViewerStatus('กำลังสร้างพรีวิว 3D','busy');
+  await nextPaint();
   let triCount=0;
   res.meshes.forEach(m=>{triCount+=m.index.array.length/3;});
   const buf=new ArrayBuffer(84+triCount*50), dv=new DataView(buf);

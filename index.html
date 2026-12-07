@@ -29,9 +29,9 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=5c4cf924">
+<link rel="stylesheet" href="css/style.css?v=0c5fee78">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=5c4cf924"></script>
+<script defer src="js/app.js?v=0c5fee78"></script>
 <script type="application/ld+json">
 [
  {
@@ -316,7 +316,7 @@
         </div>
       </div>
       <canvas id="viewer-canvas"></canvas>
-      <div class="viewer-loading" id="viewer-loading"><div class="spinner"></div><span>กำลังโหลดโมเดล...</span></div>
+      <div class="viewer-loading" id="viewer-loading"><div class="spinner"></div><span id="viewer-loading-text">กำลังโหลดโมเดล...</span><div class="vl-bar" id="viewer-loading-bar" style="display:none"><div id="viewer-loading-fill"></div></div><small id="viewer-loading-sub"></small></div>
       <div class="viewer-fname-bar" id="viewer-fname" style="display:none"></div>
       <div class="viewer-tb">
         <button class="vt-btn" onclick="resetCam()" title="Reset">⟳</button>
