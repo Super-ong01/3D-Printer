@@ -29,9 +29,9 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=68ded9d1">
+<link rel="stylesheet" href="css/style.css?v=1d7b3598">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=68ded9d1"></script>
+<script defer src="js/app.js?v=1d7b3598"></script>
 <script type="application/ld+json">
 [
  {
@@ -125,12 +125,13 @@
 <div id="pg-landing" class="pg on">
   <div class="hero-screen">
   <div class="hero">
-    <div>
+    <canvas id="hero-3d" aria-hidden="true"></canvas>
+    <div class="hero-copy">
       <div class="hero-badge">🚀 พร้อมรับงานทันที</div>
       <h1>รับพิมพ์ 3D ออนไลน์<br><span>ง่าย เร็ว แม่นยำ</span></h1>
       <p>อัปโหลดไฟล์ ประเมินราคาทันที สั่งพิมพ์ได้เลย รองรับ FDM และ SLA Resin</p>
       <div class="hero-btns">
-        <button class="hero-btn-main" id="hero-start-btn">เริ่มประเมินราคา →</button>
+        <button class="hero-btn-main" id="hero-start-btn">อัปโหลดไฟล์ ดูราคาเลย →</button>
         <button class="hero-btn-sec" id="hero-how-btn">ดูวิธีใช้</button>
       </div>
       <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:8px">
@@ -143,6 +144,7 @@
         </div>
         <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
       </div>
+      <div class="hero-ship-note">+ ค่าส่งไปรษณีย์ทั่วไทย ฿50</div>
       <ul class="hero-trust">
         <li><b>✓</b>ราคาจากการ slice จริง</li>
         <li><b>✓</b>STL · STEP · 3MF</li>
@@ -221,7 +223,7 @@
   <div class="auth-wrap">
     <div class="auth-card" style="text-align:center">
       <div class="auth-logo" style="font-size:28px;margin-bottom:8px">Print<span>3D</span>Hub</div>
-      <div class="auth-subtitle" style="margin-bottom:2rem">เข้าสู่ระบบเพื่อใช้งาน</div>
+      <div class="auth-subtitle" id="auth-reason" style="margin-bottom:2rem">เข้าสู่ระบบเพื่อใช้งาน</div>
 
       <!-- Google Sign-In Button -->
       <div id="google-btn-wrap" style="display:flex;justify-content:center;margin-bottom:16px">
@@ -247,6 +249,7 @@
         การเข้าสู่ระบบถือว่าคุณยอมรับเงื่อนไขการใช้งาน
       </div>
     </div>
+    <button id="auth-back" class="auth-back" onclick="backFromLogin()" style="display:none">← กลับไปหน้าคำนวณราคา (โมเดลยังอยู่)</button>
   </div>
 </div>
 
@@ -272,19 +275,19 @@
         <div class="sidebar-nav">
           <div class="snav-item on" id="snav-print" onclick="showApp('print',null)">
             <svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            Print
+            คำนวณราคา / สั่งพิมพ์
           </div>
           <div class="snav-item" id="snav-orders" onclick="showApp('orders',null)">
             <svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Order History
+            ประวัติคำสั่งซื้อ
           </div>
           <div class="snav-item" id="snav-quotes" onclick="showApp('quotes',null)">
             <svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Quotations
+            ใบเสนอราคา
           </div>
           <div class="snav-item" id="admin-sidebar-item" onclick="showAdmin()" style="display:none">
             <svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-            Admin Panel
+            จัดการร้าน (Admin)
           </div>
         </div>
 
@@ -293,8 +296,8 @@
           <div class="sidebar-user-block">
             <div class="sidebar-avatar" id="sidebar-avatar">G</div>
             <div class="sidebar-user-info">
-              <div class="sidebar-user-name" id="sidebar-name">Guest</div>
-              <div class="sidebar-user-role">ผู้ใช้งาน</div>
+              <div class="sidebar-user-name" id="sidebar-name">ผู้เยี่ยมชม</div>
+              <div class="sidebar-user-role" id="sidebar-role">ยังไม่ได้เข้าสู่ระบบ</div>
             </div>
           </div>
           <button onclick="logout()" class="sidebar-logout-btn">ออกจากระบบ</button>
@@ -313,30 +316,30 @@
       <div class="upload-drop" id="upload-area" onclick="document.getElementById('file-input').click()">
         <div class="upload-drop-box">
           <div class="upload-plus">+</div>
-          <h3>Click or drag and drop to add a model</h3>
-          <p>STL, STEP, 3MF — ไม่เกิน 100MB</p>
+          <h3>คลิกหรือลากไฟล์โมเดลมาวางที่นี่</h3>
+          <p>STL, STEP, 3MF — ไม่เกิน 100MB · ดูราคาได้ทันที ไม่ต้องเข้าสู่ระบบ</p>
         </div>
       </div>
       <canvas id="viewer-canvas"></canvas>
       <div class="viewer-loading" id="viewer-loading"><div class="spinner"></div><span id="viewer-loading-text">กำลังโหลดโมเดล...</span><div class="vl-bar" id="viewer-loading-bar" style="display:none"><div id="viewer-loading-fill"></div></div><small id="viewer-loading-sub"></small></div>
       <div class="viewer-fname-bar" id="viewer-fname" style="display:none"></div>
       <div class="viewer-tb">
-        <button class="vt-btn" onclick="resetCam()" title="Reset">⟳</button>
-        <button class="vt-btn" id="wire-btn" onclick="toggleWire()" title="Wireframe">⬡</button>
+        <button class="vt-btn" onclick="resetCam()" title="รีเซ็ตมุมมอง" aria-label="รีเซ็ตมุมมอง">⟳</button>
+        <button class="vt-btn" id="wire-btn" onclick="toggleWire()" title="โหมดโครงลวด" aria-label="โหมดโครงลวด">⬡</button>
       </div>
-      <div class="viewer-hint">🖱 ลาก=หมุน | Scroll=ซูม | Shift+ลาก=เลื่อน</div>
+      <div class="viewer-hint">🖱 ลาก = หมุน · ล้อเมาส์ = ซูม · Shift+ลาก = เลื่อน</div>
     </div>
 
     <!-- SETTINGS PANEL -->
     <div class="models-panel" id="models-panel">
       <div class="mp-header">
-        <span>Models</span>
+        <span>โมเดล</span>
         <span id="mp-count" style="font-size:10px;color:var(--muted);font-weight:400"></span>
       </div>
       <div class="mp-body" id="mp-body">
         <div class="mp-add-btn" id="mp-add-btn" onclick="document.getElementById('file-input-multi').click()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>Click or drag to add a model</span>
+          <span>+ เพิ่มโมเดล</span>
         </div>
         <input type="file" id="file-input-multi" accept=".stl,.STL,.step,.STEP,.stp,.STP,.3mf,.3MF" multiple style="display:none">
         <div id="mp-list"></div>
@@ -346,7 +349,7 @@
     <!-- SETTINGS PANEL -->
     <div class="settings-panel">
       <div class="sp-header">
-        Print Settings
+        ตั้งค่างานพิมพ์
       </div>
       <div class="sp-body">
 
@@ -354,7 +357,7 @@
         <div class="sp-section" style="padding:0;overflow:hidden">
           <div class="dim-panel" style="border-radius:0;margin:0;background:#1C1C1C">
             <div class="dim-header" onclick="toggleDim()" style="padding:11px 16px">
-              <span class="dim-title" style="font-size:11px;letter-spacing:1.5px">DIMENSIONS</span>
+              <span class="dim-title" style="font-size:11px;letter-spacing:1px">ขนาด</span>
               <span class="dim-chev" id="dim-chev">▼</span>
             </div>
             <div id="dim-body" class="dim-body" style="padding:12px 16px 14px">
@@ -369,7 +372,7 @@
 
               <!-- Size row -->
               <div style="display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:6px;margin-bottom:6px;align-items:center">
-                <div style="font-size:11px;color:var(--muted)">Size (mm)</div>
+                <div style="font-size:11px;color:var(--muted)">ขนาด (mm)</div>
                 <input type="number" class="ax-inp" id="sx" value="0" step="0.001" onchange="onSize('x')">
                 <input type="number" class="ax-inp" id="sy" value="0" step="0.001" onchange="onSize('y')">
                 <input type="number" class="ax-inp" id="sz" value="0" step="0.001" onchange="onSize('z')">
@@ -377,7 +380,7 @@
 
               <!-- Scale row -->
               <div style="display:grid;grid-template-columns:72px 28px 1fr 1fr 1fr;gap:6px;margin-bottom:8px;align-items:center">
-                <div style="font-size:11px;color:var(--muted)">Scale</div>
+                <div style="font-size:11px;color:var(--muted)">สเกล</div>
                 <div class="lock-btn on" id="lock-btn" onclick="toggleLock()" style="width:26px;height:26px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><path d="M18 10V7a6 6 0 00-12 0v3H4v12h16V10h-2zM8 7a4 4 0 018 0v3H8V7z"/></svg></div>
                 <input type="number" class="ax-inp" id="scx" value="1.000" step="0.001" min="0.001" onchange="onScale('x')">
                 <input type="number" class="ax-inp" id="scy" value="1.000" step="0.001" min="0.001" onchange="onScale('y')">
@@ -391,14 +394,14 @@
                 <button class="pre-btn" onclick="setP(1.25,this)">125%</button>
                 <button class="pre-btn" onclick="setP(1.5,this)">150%</button>
                 <button class="pre-btn" onclick="setP(2,this)">200%</button>
-                <button class="pre-btn" onclick="fitMax(this)">Fit max</button>
+                <button class="pre-btn" onclick="fitMax(this)">ใหญ่สุด</button>
               </div>
 
               <!-- Info -->
               <div style="border-top:1px solid #2A2A2A;padding-top:8px;display:flex;flex-direction:column;gap:4px">
-                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">Current</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
-                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">Max</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
-                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">Min</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ปัจจุบัน</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
               </div>
               <div class="warn-box" id="warn-box" style="margin-top:8px">⚠️ <span id="warn-txt">เกิน 245mm</span> — ปรับ scale</div>
             </div>
@@ -407,22 +410,22 @@
 
         <!-- Technology -->
         <div class="sp-section">
-          <div class="sp-label">Technology</div>
+          <div class="sp-label">เทคโนโลยี</div>
           <div class="tech-tabs">
             <div class="tech-tab on" id="tech-fdm" onclick="selTech('fdm',this)"><div class="tt-n">FDM</div><div class="tt-d">พลาสติก</div></div>
-            <div class="tech-tab" id="tech-sla" onclick="selTech('sla',this)"><div class="tt-n">Resin</div><div class="tt-d">SLA</div></div>
+            <div class="tech-tab" id="tech-sla" onclick="selTech('sla',this)"><div class="tt-n">เรซิน</div><div class="tt-d">SLA ละเอียดสูง</div></div>
           </div>
         </div>
 
         <!-- Material -->
         <div class="sp-section">
-          <div class="sp-label">Material <span id="mat-tag">฿1.50/g</span></div>
+          <div class="sp-label">วัสดุ <span id="mat-tag">฿1.50/g</span></div>
           <div class="mat-grid" id="mat-grid"></div>
         </div>
 
         <!-- Color -->
         <div class="sp-section" style="position:relative">
-          <div class="sp-label">Color</div>
+          <div class="sp-label">สี</div>
           <div class="color-select-row" onclick="toggleColorPicker()">
             <span style="font-size:14px;color:var(--text)" id="clr-name">ขาว</span>
             <div class="color-preview" id="clr-preview" style="background:#E8E8E8"></div>
@@ -434,22 +437,22 @@
 
         <!-- Infill -->
         <div class="sp-section">
-          <div class="sp-label">Infill</div>
+          <div class="sp-label">ความแน่นเนื้อใน (Infill)</div>
           <div class="infill-grid">
-            <div class="infill-card" onclick="selInfill(this,15)"><div class="in">Light Weight</div><div class="id">(15%)</div></div>
-            <div class="infill-card on" onclick="selInfill(this,25)"><div class="in">Reinforced</div><div class="id">(25%)</div></div>
-            <div class="infill-card" onclick="selInfill(this,50)"><div class="in">Heavy Duty</div><div class="id">(50%)</div></div>
-            <div class="infill-card" onclick="selInfill(this,80)"><div class="in">Ultra Strength</div><div class="id">(80%)</div></div>
+            <div class="infill-card" onclick="selInfill(this,15)"><div class="in">เบา</div><div class="id">(15%)</div></div>
+            <div class="infill-card on" onclick="selInfill(this,25)"><div class="in">มาตรฐาน</div><div class="id">(25%)</div></div>
+            <div class="infill-card" onclick="selInfill(this,50)"><div class="in">แข็งแรง</div><div class="id">(50%)</div></div>
+            <div class="infill-card" onclick="selInfill(this,80)"><div class="in">แข็งแรงพิเศษ</div><div class="id">(80%)</div></div>
           </div>
         </div>
 
         <!-- Layer Height -->
         <div class="sp-section">
-          <div class="sp-label">Layer Height</div>
+          <div class="sp-label">ความละเอียดชั้น (Layer)</div>
           <div class="layer-grid">
-            <div class="layer-card" onclick="selLayer(this,0.08)"><div class="ln">Ultra Fine</div><div class="ld">(0.08 mm)</div></div>
-            <div class="layer-card on" onclick="selLayer(this,0.16)"><div class="ln">Optimal</div><div class="ld">(0.16 mm)</div></div>
-            <div class="layer-card" onclick="selLayer(this,0.24)"><div class="ln">Coarse</div><div class="ld">(0.24 mm)</div></div>
+            <div class="layer-card" onclick="selLayer(this,0.08)"><div class="ln">ละเอียดมาก</div><div class="ld">(0.08 mm)</div></div>
+            <div class="layer-card on" onclick="selLayer(this,0.16)"><div class="ln">สมดุล</div><div class="ld">(0.16 mm)</div></div>
+            <div class="layer-card" onclick="selLayer(this,0.24)"><div class="ln">เร็ว</div><div class="ld">(0.24 mm)</div></div>
           </div>
         </div>
 
@@ -462,19 +465,19 @@
         <!-- Print Result -->
         <div id="print-result-wrap" style="display:none">
           <div class="print-result">
-            <div class="pr-row"><span class="pr-lbl">Print Time</span><span class="pr-val" id="p-hrs">—</span></div>
-            <div class="pr-row"><span class="pr-lbl">Weight</span><span class="pr-val" id="p-weight">—</span></div>
+            <div class="pr-row"><span class="pr-lbl">เวลาพิมพ์</span><span class="pr-val" id="p-hrs">—</span></div>
+            <div class="pr-row"><span class="pr-lbl">น้ำหนัก</span><span class="pr-val" id="p-weight">—</span></div>
           </div>
           <div class="pr-total">
-            <span class="pr-total-lbl">Total Cost</span>
-            <span class="pr-total-val"><span class="thb">฿</span><span id="total-price-sp">—</span><span class="pc">/pc</span></span>
+            <span class="pr-total-lbl">ราคาต่อชิ้น</span>
+            <span class="pr-total-val"><span class="thb">฿</span><span id="total-price-sp">—</span><span class="pc">/ชิ้น</span></span>
           </div>
         </div>
 
         <!-- Estimate Button -->
         <button class="estimate-btn" id="estimate-btn" onclick="doEstimate()">
           <span id="estimate-btn-inner" style="display:flex;align-items:center;justify-content:center;gap:8px">
-            Estimated
+            คำนวณราคา
           </span>
         </button>
 
@@ -511,14 +514,14 @@
     <div style="display:flex;align-items:center;gap:12px;padding-left:220px">
       <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:#555;font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
       <div>
-        <div class="bb-queue" id="bb-queue-status" style="display:none">In Queue: <span>—</span></div>
-        <div style="font-size:12px;color:var(--muted)" id="bb-time">กดปุ่ม Estimated เพื่อประเมินราคา</div>
+        <div class="bb-queue" id="bb-queue-status" style="display:none">ในคิว: <span>—</span></div>
+        <div style="font-size:12px;color:var(--muted)" id="bb-time">อัปโหลดไฟล์ แล้วกด “คำนวณราคา”</div>
       </div>
     </div>
     <div class="bb-spacer"></div>
     <div class="bb-price bb-hidden" id="bb-price"></div>
-    <button class="bb-btn bb-quote" onclick="doEstimate()">Get quotation</button>
-    <button class="bb-btn bb-order" id="checkout-btn" onclick="openOrderModal()" disabled style="opacity:0.4;cursor:not-allowed">Checkout</button>
+    <button class="bb-btn bb-quote" id="bb-estimate-btn" onclick="doEstimate()">คำนวณราคา</button>
+    <button class="bb-btn bb-order" id="checkout-btn" onclick="openOrderModal()" disabled style="opacity:0.4;cursor:not-allowed">สั่งพิมพ์</button>
   </div>
   </div>
 
@@ -531,10 +534,10 @@
         <span style="color:var(--text);font-weight:800;letter-spacing:-.3px">Print<span style="color:var(--orange)">3D</span>Hub</span>
       </div>
       <div class="sidebar-nav">
-        <div class="snav-item" id="snav-print-orders" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</div>
-        <div class="snav-item" id="snav-orders-orders" onclick="showApp('orders',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Order History</div>
-        <div class="snav-item" id="snav-quotes-orders" onclick="showApp('quotes',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Quotations</div>
-        <div class="snav-item" id="admin-sidebar-item2" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Admin Panel</div>
+        <div class="snav-item" id="snav-print-orders" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
+        <div class="snav-item" id="snav-orders-orders" onclick="showApp('orders',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>ประวัติคำสั่งซื้อ</div>
+        <div class="snav-item" id="snav-quotes-orders" onclick="showApp('quotes',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>ใบเสนอราคา</div>
+        <div class="snav-item" id="admin-sidebar-item2" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-orders" style="display:none">
         <div class="sidebar-user-block">
@@ -570,10 +573,10 @@
         <span style="color:var(--text);font-weight:800;letter-spacing:-.3px">Print<span style="color:var(--orange)">3D</span>Hub</span>
       </div>
       <div class="sidebar-nav">
-        <div class="snav-item" id="snav-print-quotes" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</div>
-        <div class="snav-item" id="snav-orders-quotes" onclick="showApp('orders',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Order History</div>
-        <div class="snav-item" id="snav-quotes-quotes" onclick="showApp('quotes',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Quotations</div>
-        <div class="snav-item" id="admin-sidebar-item3" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Admin Panel</div>
+        <div class="snav-item" id="snav-print-quotes" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
+        <div class="snav-item" id="snav-orders-quotes" onclick="showApp('orders',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>ประวัติคำสั่งซื้อ</div>
+        <div class="snav-item" id="snav-quotes-quotes" onclick="showApp('quotes',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>ใบเสนอราคา</div>
+        <div class="snav-item" id="admin-sidebar-item3" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-quotes" style="display:none">
         <div class="sidebar-user-block">
@@ -740,7 +743,7 @@
 
         <!-- Technology toggle -->
         <div class="card" style="margin-bottom:1rem">
-          <div class="card-header">Technology</div>
+          <div class="card-header">เทคโนโลยี</div>
           <div class="toggle-row"><div><div class="toggle-label">FDM</div></div><div class="toggle on" id="t-fdm" onclick="toggleSetting('fdm')"></div></div>
           <div class="toggle-row"><div><div class="toggle-label">SLA / Resin</div></div><div class="toggle on" id="t-sla" onclick="toggleSetting('sla')"></div></div>
         </div>
@@ -786,7 +789,7 @@
         <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">ออเดอร์ที่ลบจะอยู่ที่นี่ ลูกค้าจะไม่เห็นในประวัติแล้ว กด "กู้คืน" เพื่อเอากลับ หรือ "ลบถาวร" เพื่อลบออกจาก database (กู้คืนไม่ได้)</div>
         <div class="card" style="overflow-x:auto"><div id="adm-trash-table"></div></div>
       </div>
-      <div class="admin-section" id="adm-orders"><div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between">จัดการออเดอร์<button onclick="debugFetchOrders()" style="font-size:11px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--mono)">🔍 ดู raw API</button></div><div id="adm-orders-table"></div></div>
+      <div class="admin-section" id="adm-orders"><div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between">จัดการออเดอร์<button hidden onclick="debugFetchOrders()" style="font-size:11px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--mono)">🔍 ดู raw API</button></div><div id="adm-orders-table"></div></div>
       <div class="admin-section" id="adm-coupons">
         <div class="admin-section-title">จัดการ Coupon</div>
         <div class="card" style="margin-bottom:1rem"><div class="card-header">เพิ่ม Coupon</div><div style="padding:1.25rem"><div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end"><div class="fg" style="margin:0"><label>รหัส</label><input type="text" id="new-coupon-code" placeholder="SAVE20" style="text-transform:uppercase"></div><div class="fg" style="margin:0"><label>ส่วนลด</label><input type="number" id="new-coupon-val" placeholder="20"></div><div class="fg" style="margin:0"><label>ประเภท</label><select id="new-coupon-type"><option value="percent">%</option><option value="fixed">฿</option></select></div><button class="btn btn-primary" onclick="addCoupon()">เพิ่ม</button></div></div></div>
@@ -802,17 +805,17 @@
   <div class="mobile-nav-items">
     <button class="mobile-nav-item on" onclick="showApp('print',null);updateMobileNav('print')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-      Print
+      ราคา
     </button>
     <button class="mobile-nav-item" onclick="showApp('orders',null);updateMobileNav('orders')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      Orders
+      คำสั่งซื้อ
     </button>
     <button class="mobile-nav-item" onclick="showApp('quotes',null);updateMobileNav('quotes')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      Quotes
+      ใบเสนอราคา
     </button>
-    <button class="mobile-nav-item" id="mobile-nav-user" onclick="document.getElementById('user-menu').classList.toggle('on')">
+    <button class="mobile-nav-item" id="mobile-nav-user" onclick="accountTap()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       บัญชี
     </button>
