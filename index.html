@@ -28,9 +28,10 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=5a9fdc53">
+<script>try{if(localStorage.getItem('orca_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=a1ecdb48">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=5a9fdc53"></script>
+<script defer src="js/app.js?v=a1ecdb48"></script>
 <script type="application/ld+json">
 [
  {
@@ -104,10 +105,12 @@
     <a class="nav-logo brand" href="/" onclick="event.preventDefault();gotoLanding()" aria-label="Orca Lab × Print3DHub หน้าแรก"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></a>
   </div>
   <div class="nav-r" id="nav-r">
+    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid var(--border-light);color:var(--text);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:var(--orange);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)">สมัครใช้งาน</button>
   </div>
   <div class="nav-r" id="nav-user" style="display:none">
+    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button class="btn btn-outline btn-sm" id="save-quote-btn-nav" onclick="saveQuote()" style="display:none">บันทึกใบเสนอราคา</button>
     <div class="user-avatar" id="user-avatar" onclick="toggleUserMenu()">U</div>
     <div class="user-menu" id="user-menu">
@@ -115,6 +118,7 @@
       <div class="umi" onclick="showApp('orders',null)">ประวัติคำสั่งซื้อ</div>
       <div class="umi" onclick="showApp('quotes',null)">ใบเสนอราคา</div>
       <div class="umi" id="admin-menu-item" onclick="showAdmin()" style="display:none">⚙️ Admin Panel</div>
+      <div class="umi" onclick="toggleTheme()">🌓 สลับธีมสว่าง/มืด</div>
       <div class="umi red" onclick="logout()">ออกจากระบบ</div>
     </div>
   </div>
@@ -289,6 +293,7 @@
 
         <!-- User block at bottom — fixed bottom-left like Chalawan3D -->
         <div class="sidebar-bottom" id="sidebar-bottom-el" style="display:none">
+          <div class="sidebar-theme"><span>ธีม</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tt-label">มืด</span></button></div>
           <div class="sidebar-user-block">
             <div class="sidebar-avatar" id="sidebar-avatar">G</div>
             <div class="sidebar-user-info">
@@ -508,7 +513,7 @@
   <!-- BOTTOM BAR -->
   <div class="bottom-bar" id="bottom-bar">
     <div style="display:flex;align-items:center;gap:12px;padding-left:220px">
-      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:#fff;border:1px solid var(--border-light);border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:var(--muted);font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
+      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:var(--card);border:1px solid var(--border-light);border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:var(--muted);font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
       <div>
         <div class="bb-queue" id="bb-queue-status" style="display:none">ในคิว: <span>—</span></div>
         <div style="font-size:12px;color:var(--muted)" id="bb-time">อัปโหลดไฟล์ แล้วกด “คำนวณราคา”</div>
@@ -535,6 +540,7 @@
         <div class="snav-item" id="admin-sidebar-item2" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-orders" style="display:none">
+          <div class="sidebar-theme"><span>ธีม</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tt-label">มืด</span></button></div>
         <div class="sidebar-user-block">
           <div class="sidebar-avatar" id="sidebar-avatar-orders">G</div>
           <div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-name-orders">Guest</div><div class="sidebar-user-role">ผู้ใช้งาน</div></div>
@@ -573,6 +579,7 @@
         <div class="snav-item" id="admin-sidebar-item3" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-quotes" style="display:none">
+          <div class="sidebar-theme"><span>ธีม</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tt-label">มืด</span></button></div>
         <div class="sidebar-user-block">
           <div class="sidebar-avatar" id="sidebar-avatar-quotes">G</div>
           <div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-name-quotes">Guest</div><div class="sidebar-user-role">ผู้ใช้งาน</div></div>

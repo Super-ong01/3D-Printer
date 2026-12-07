@@ -407,7 +407,7 @@ function initViewer(){
   const key=new THREE.DirectionalLight(0xffffff,.75);key.position.set(.6,1,.8);camera.add(key);scene.add(camera);
   const rim=new THREE.DirectionalLight(0xffeedd,.3);rim.position.set(-3,2,-4);scene.add(rim);
   // ฐานพิมพ์ 250×250 mm ช่องละ 10 mm — ช่วยกะขนาดชิ้นงาน
-  const plate=new THREE.GridHelper(250,25,0xb8b0cc,0xdcd7e8);plate.material.transparent=true;plate.material.opacity=.55;scene.add(plate);
+  applyViewerTheme();
   // Hide spinner on init — only show when actually loading
   document.getElementById('viewer-loading').style.display='none';
   resizeV();animateV();
@@ -2087,3 +2087,29 @@ if(mpAdd){
   mq.addEventListener?.('change',()=>{ if(mq.matches) start(); });
   try{ start(); }catch(e){ console.warn('[hero3d]',e); cv.style.display='none'; }
 })();
+
+
+/* ============ สลับธีมสว่าง/มืด ============ */
+function isDark(){return document.documentElement.getAttribute('data-theme')==='dark';}
+let _viewerPlate=null;
+function applyViewerTheme(){
+  if(typeof renderer==='undefined'||!renderer||typeof scene==='undefined'||!scene) return;
+  const dark=isDark();
+  renderer.setClearColor(dark?0x0a0a0c:0xf1eff7,1);
+  if(_viewerPlate){scene.remove(_viewerPlate);_viewerPlate.geometry.dispose();}
+  _viewerPlate=dark?new THREE.GridHelper(250,25,0x4a4a58,0x26262e):new THREE.GridHelper(250,25,0xb8b0cc,0xdcd7e8);
+  _viewerPlate.material.transparent=true;_viewerPlate.material.opacity=.55;scene.add(_viewerPlate);
+}
+function syncThemeUI(){
+  const dark=isDark();
+  document.querySelectorAll('.tt-label').forEach(el=>el.textContent=dark?'สว่าง':'มืด');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',dark?'#09080d':'#ffffff');
+}
+function toggleTheme(){
+  const dark=!isDark();
+  if(dark) document.documentElement.setAttribute('data-theme','dark'); else document.documentElement.removeAttribute('data-theme');
+  try{localStorage.setItem('orca_theme',dark?'dark':'light');}catch(e){}
+  syncThemeUI(); applyViewerTheme();
+  document.getElementById('user-menu')?.classList.remove('on');
+}
+syncThemeUI();
