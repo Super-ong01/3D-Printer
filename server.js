@@ -128,6 +128,8 @@ const orderSchema = new mongoose.Schema({
   expectedPrice: Number,       // ราคาที่ server คำนวณเอง
   priceVerified: Boolean,      // true = ราคาที่ลูกค้าส่งมาตรงกับที่ server คำนวณ
   status:   { type: String, default: 'pending' },
+  deletedAt: { type: Date, default: null },   // ถังขยะ: มีค่า = ถูกลบชั่วคราว
+  deletedBy: String,
   name:     String,
   phone:    String,
   addr:     String,
@@ -333,7 +335,7 @@ app.post('/orders', auth, orderLimiter, async (req, res) => {
 });
 
 app.get('/orders', auth, async (req, res) => {
-  try { res.json(await Order.find({ userId: req.user.id }).sort({ createdAt: -1 })); }
+  try { res.json(await Order.find({ userId: req.user.id, deletedAt: null }).sort({ createdAt: -1 })); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -444,7 +446,7 @@ async function sendLineNotification(message) {
 }
 
 app.get('/admin/orders', auth, adminOnly, async (req, res) => {
-  try { res.json(await Order.find().sort({ createdAt: -1 }).populate('userId','name email phone')); }
+  try { res.json(await Order.find({ deletedAt: null }).sort({ createdAt: -1 }).populate('userId','name email phone')); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -566,6 +568,40 @@ app.post('/upload-slip', auth, uploadLimiter, slipUpload.single('file'), async (
     console.error('[Slip Upload] error:', e.message);
     res.status(500).json({ error: e.message });
   }
+});
+
+// ===== ถังขยะออเดอร์ =====
+// GET /admin/orders/trash — รายการที่ถูกย้ายไปถังขยะ
+app.get('/admin/orders/trash', auth, adminOnly, async (req, res) => {
+  try { res.json(await Order.find({ deletedAt: { $ne: null } }).sort({ deletedAt: -1 }).populate('userId','name email phone')); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+// DELETE /admin/orders/:id — ย้ายไปถังขยะ (ยังกู้คืนได้)
+app.delete('/admin/orders/:id', auth, adminOnly, async (req, res) => {
+  if (!isObjectId(req.params.id)) return res.status(400).json({ error: 'id ไม่ถูกต้อง' });
+  try {
+    const o = await Order.findOneAndUpdate({ _id: req.params.id, deletedAt: null }, { deletedAt: new Date(), deletedBy: req.user.email || req.user.id }, { new: true });
+    if (!o) return res.status(404).json({ error: 'ไม่พบออเดอร์' });
+    res.json(o);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+// POST /admin/orders/:id/restore — กู้คืนจากถังขยะ
+app.post('/admin/orders/:id/restore', auth, adminOnly, async (req, res) => {
+  if (!isObjectId(req.params.id)) return res.status(400).json({ error: 'id ไม่ถูกต้อง' });
+  try {
+    const o = await Order.findOneAndUpdate({ _id: req.params.id, deletedAt: { $ne: null } }, { deletedAt: null, deletedBy: null }, { new: true });
+    if (!o) return res.status(404).json({ error: 'ไม่พบออเดอร์ในถังขยะ' });
+    res.json(o);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+// DELETE /admin/orders/:id/permanent — ลบถาวรจาก database (ลบได้เฉพาะที่อยู่ในถังขยะแล้ว)
+app.delete('/admin/orders/:id/permanent', auth, adminOnly, async (req, res) => {
+  if (!isObjectId(req.params.id)) return res.status(400).json({ error: 'id ไม่ถูกต้อง' });
+  try {
+    const r = await Order.deleteOne({ _id: req.params.id, deletedAt: { $ne: null } });
+    if (!r.deletedCount) return res.status(404).json({ error: 'ลบถาวรได้เฉพาะออเดอร์ที่อยู่ในถังขยะ' });
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // PUT /admin/orders/:id/tracking — Admin ใส่เลขพัสดุ

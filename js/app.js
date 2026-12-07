@@ -322,7 +322,7 @@ function showApp(section,el){
 }
 function showAdmin(){
   localStorage.setItem('p3d_lastpage', 'admin');
-  showPage('pg-admin');renderAdminDashboard();renderAdminOrders();loadCoupons();renderMaterialToggles();renderPriceInputs();document.getElementById('user-menu').classList.remove('on');
+  showPage('pg-admin');renderAdminDashboard();renderAdminOrders();loadCoupons();updateTrashCount();renderMaterialToggles();renderPriceInputs();document.getElementById('user-menu').classList.remove('on');
 }
 async function debugFetchOrders(){
   const el=document.getElementById('adm-orders-table');
@@ -1061,7 +1061,8 @@ function renderAdminOrders(){
         <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:11px;color:#22c55e">🧾</span>':o.status==='pending'?'<span style="margin-left:6px;font-size:11px;color:var(--muted)">⏳</span>':''}</td>
         <td>${o.statusIdx<STATUS_STEPS.length-1
           ?`<button class="order-action-btn" onclick="event.stopPropagation();advanceAdminOrder('${esc(o._id)}',${o.statusIdx},this)">→ ${STATUS_LABEL[STATUS_STEPS[o.statusIdx+1]]}</button>`
-          :'<span style="color:var(--green);font-size:12px">เสร็จสิ้น</span>'}</td>
+          :'<span style="color:var(--green);font-size:12px">เสร็จสิ้น</span>'}
+          <button class="order-del-btn" title="ย้ายไปถังขยะ" aria-label="ลบออเดอร์" onclick="event.stopPropagation();trashOrder('${esc(o._id)}','${esc(o.id||o.orderId)}',this)">🗑</button></td>
       </tr>
       <tr id="od-${i}" style="display:none">
         <td colspan="6" style="background:var(--card);padding:16px;border-bottom:1px solid var(--border)">
@@ -1157,6 +1158,61 @@ function renderAdminOrders(){
   }).catch(e=>{
     el.innerHTML=`<div class="empty-state" style="color:var(--red)">⚠ โหลดไม่สำเร็จ: ${esc(e.message)}</div>`;
   });
+}
+
+/* ============ ถังขยะออเดอร์ ============ */
+async function trashOrder(mongoId, label, btn){
+  if(!confirm(`ย้ายออเดอร์ ${label} ไปถังขยะ?\n(กู้คืนได้จากเมนู ถังขยะ)`)) return;
+  btn.disabled=true;
+  try{ await apiCall('DELETE',`/admin/orders/${mongoId}`); renderAdminOrders(); updateTrashCount(); }
+  catch(e){ btn.disabled=false; alert('ลบไม่สำเร็จ: '+e.message); }
+}
+let trashOrders=[];
+async function updateTrashCount(){
+  try{ trashOrders=await apiCall('GET','/admin/orders/trash'); }catch(e){ trashOrders=[]; }
+  const c=document.getElementById('trash-count'); if(c) c.textContent=trashOrders.length?trashOrders.length:'';
+  return trashOrders;
+}
+async function renderTrash(){
+  const el=document.getElementById('adm-trash-table');
+  el.innerHTML='<div class="empty-state">กำลังโหลด...</div>';
+  try{ await apiCall('GET','/admin/orders/trash').then(d=>{trashOrders=d;}); }
+  catch(e){ el.innerHTML=`<div class="empty-state" style="color:var(--red)">⚠ โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
+  const c=document.getElementById('trash-count'); if(c) c.textContent=trashOrders.length?trashOrders.length:'';
+  document.getElementById('empty-trash-btn').style.display=trashOrders.length?'inline-flex':'none';
+  if(!trashOrders.length){ el.innerHTML='<div class="empty-state"><div style="font-size:36px;opacity:.3">🗑️</div><div>ถังขยะว่าง</div></div>'; return; }
+  const fmt=d=>d?new Date(d).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ราคา</th><th>ลบเมื่อ</th><th></th></tr></thead><tbody>${trashOrders.map(o=>`
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px">${esc(o.orderId||o._id)}</td>
+      <td><div style="font-weight:600">${esc(o.name||o.userId?.name||'—')}</div><div style="font-size:11px;color:var(--muted)">${esc(o.files||'')}</div></td>
+      <td style="color:var(--orange);font-weight:600">฿${esc(o.price)}</td>
+      <td style="font-size:12px;color:var(--muted)">${fmt(o.deletedAt)}</td>
+      <td style="white-space:nowrap;text-align:right">
+        <button class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" onclick="restoreOrder('${esc(o._id)}',this)">↩ กู้คืน</button>
+        <button class="btn btn-danger btn-sm" onclick="purgeOrder('${esc(o._id)}','${esc(o.orderId||o._id)}',this)">ลบถาวร</button>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+async function restoreOrder(mongoId, btn){
+  btn.disabled=true;
+  try{ await apiCall('POST',`/admin/orders/${mongoId}/restore`); renderTrash(); renderAdminOrders(); }
+  catch(e){ btn.disabled=false; alert('กู้คืนไม่สำเร็จ: '+e.message); }
+}
+async function purgeOrder(mongoId, label, btn){
+  if(!confirm(`ลบออเดอร์ ${label} ถาวร?\n\nข้อมูลจะถูกลบออกจาก database และกู้คืนไม่ได้อีก`)) return;
+  btn.disabled=true;
+  try{ await apiCall('DELETE',`/admin/orders/${mongoId}/permanent`); renderTrash(); }
+  catch(e){ btn.disabled=false; alert('ลบไม่สำเร็จ: '+e.message); }
+}
+async function emptyTrash(){
+  if(!trashOrders.length) return;
+  if(!confirm(`ลบออเดอร์ทั้งหมด ${trashOrders.length} รายการในถังขยะถาวร?\n\nข้อมูลจะถูกลบออกจาก database และกู้คืนไม่ได้อีก`)) return;
+  const btn=document.getElementById('empty-trash-btn'); btn.disabled=true;
+  const fails=[];
+  for(const o of trashOrders){ try{ await apiCall('DELETE',`/admin/orders/${o._id}/permanent`); }catch(e){ fails.push(o.orderId||o._id); } }
+  btn.disabled=false; renderTrash();
+  if(fails.length) alert('ลบไม่สำเร็จ '+fails.length+' รายการ: '+fails.join(', '));
 }
 
 async function confirmPayment(mongoId, btn){
