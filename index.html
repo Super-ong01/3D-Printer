@@ -28,9 +28,9 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3021f598">
+<link rel="stylesheet" href="css/style.css?v=5a9fdc53">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=3021f598"></script>
+<script defer src="js/app.js?v=5a9fdc53"></script>
 <script type="application/ld+json">
 [
  {
@@ -101,10 +101,10 @@
 <!-- ===== TOP NAV (landing only) ===== -->
 <nav class="nav" id="app-nav">
   <div class="nav-left">
-    <a class="nav-logo brand" href="/" onclick="event.preventDefault();gotoLanding()" aria-label="Orca Lab × Print3DHub หน้าแรก"><img src="assets/orca-logo-white.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></a>
+    <a class="nav-logo brand" href="/" onclick="event.preventDefault();gotoLanding()" aria-label="Orca Lab × Print3DHub หน้าแรก"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></a>
   </div>
   <div class="nav-r" id="nav-r">
-    <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
+    <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid var(--border-light);color:var(--text);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:var(--orange);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)">สมัครใช้งาน</button>
   </div>
   <div class="nav-r" id="nav-user" style="display:none">
@@ -136,10 +136,10 @@
       <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:8px">
         <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
         <div style="display:flex;align-items:baseline;gap:3px">
-          <span style="font-size:13px;color:rgba(255,255,255,.4)">ราคาเริ่มต้นเพียง</span>
+          <span style="font-size:13px;color:var(--muted)">ราคาเริ่มต้นเพียง</span>
           <span style="font-size:16px;color:var(--orange)">฿</span>
           <span style="font-size:36px;font-weight:700;color:var(--orange);line-height:1">50</span>
-          <span style="font-size:13px;color:rgba(255,255,255,.4)">/ชิ้น</span>
+          <span style="font-size:13px;color:var(--muted)">/ชิ้น</span>
         </div>
         <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
       </div>
@@ -264,7 +264,7 @@
 
         <!-- Logo header -->
         <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer" title="กลับหน้าหลัก">
-          <span class="brand"><img src="assets/orca-logo-white.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
+          <span class="brand"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
         </div>
 
         <!-- Nav items -->
@@ -351,7 +351,7 @@
 
         <!-- Dimensions — อยู่บนสุด -->
         <div class="sp-section" style="padding:0;overflow:hidden">
-          <div class="dim-panel" style="border-radius:0;margin:0;background:#1C1C1C">
+          <div class="dim-panel" style="border-radius:0;margin:0;background:var(--surface)">
             <div class="dim-header" onclick="toggleDim()" style="padding:11px 16px">
               <span class="dim-title" style="font-size:11px;letter-spacing:1px">ขนาด</span>
               <span class="dim-chev" id="dim-chev">▼</span>
@@ -394,7 +394,7 @@
               </div>
 
               <!-- Info -->
-              <div style="border-top:1px solid #2A2A2A;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+              <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ปัจจุบัน</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
                 <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
                 <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
@@ -508,7 +508,7 @@
   <!-- BOTTOM BAR -->
   <div class="bottom-bar" id="bottom-bar">
     <div style="display:flex;align-items:center;gap:12px;padding-left:220px">
-      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:#555;font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
+      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:#fff;border:1px solid var(--border-light);border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:var(--muted);font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
       <div>
         <div class="bb-queue" id="bb-queue-status" style="display:none">ในคิว: <span>—</span></div>
         <div style="font-size:12px;color:var(--muted)" id="bb-time">อัปโหลดไฟล์ แล้วกด “คำนวณราคา”</div>
@@ -526,7 +526,7 @@
   <div class="app-body">
     <div class="sidebar"><div class="sidebar-inner">
       <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer">
-        <span class="brand"><img src="assets/orca-logo-white.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
+        <span class="brand"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
       </div>
       <div class="sidebar-nav">
         <div class="snav-item" id="snav-print-orders" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
@@ -564,7 +564,7 @@
   <div class="app-body">
     <div class="sidebar"><div class="sidebar-inner">
       <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer">
-        <span class="brand"><img src="assets/orca-logo-white.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
+        <span class="brand"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
       </div>
       <div class="sidebar-nav">
         <div class="snav-item" id="snav-print-quotes" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>

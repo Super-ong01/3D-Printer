@@ -2,11 +2,11 @@
   --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
   --mono:'SF Mono','Fira Code','Consolas',monospace;
   /* accent — keep orange for brand */
-  --orange:#8B5CF6;--ol:rgba(139,92,246,0.14);--om:#A78BFA;
+  --orange:#7C3AED;--ol:rgba(124,58,237,0.08);--om:#8B5CF6;
   /* dark palette */
-  --dark:#09080d;--bg:#09080d;--card:#17151f;
-  --border:#2a2636;--border-light:#3a3449;
-  --text:#f5f3ff;--muted:#8f8aa3;--surface:#111017;
+  --dark:#0b0a10;--bg:#ffffff;--card:#ffffff;
+  --border:#e7e3f0;--border-light:#d6d0e4;
+  --text:#0b0a10;--muted:#6b6680;--surface:#f7f5fc;
   --sidebar:220px;--settings:300px;--models:0px;
   --topbar:52px;--bottombar:60px;
   --r:10px;--green:#34d399;--blue:#60a5fa;--red:#f87171;
@@ -697,3 +697,82 @@ button,a{-webkit-tap-highlight-color:transparent}
 .hero-collab{background:rgba(139,92,246,.10);border:1px solid rgba(167,139,250,.28);padding:6px 14px 6px 8px;border-radius:100px}
 .nav-logo .brand-name,.sidebar-logo .brand-name,.auth-logo .brand-name{color:var(--text)}
 .nav-logo .brand-name small,.sidebar-logo .brand-name small{color:var(--muted)}
+
+
+/* ===================================================================
+   ธีมสว่าง Orca Lab: ขาวเป็นหลัก · ม่วงเป็นสีเน้น · ดำเป็นจุดตัด
+   =================================================================== */
+:root{--green:#059669;--blue:#2563eb;--red:#dc2626;--ink-soft:#4b4660}
+body{background:#fff;color:var(--text)}
+.nav{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px)}
+/* hero */
+.hero{background:linear-gradient(180deg,#ffffff 0%,#faf8ff 55%,#f3edff 100%)}
+.hero::before{background:radial-gradient(ellipse at 72% 48%,rgba(124,58,237,.14),transparent 58%),radial-gradient(ellipse at 10% 10%,rgba(124,58,237,.05),transparent 45%)!important}
+.hero h1{color:var(--text)}
+.hero h1 span{background:linear-gradient(90deg,#6D28D9,#8B5CF6 55%,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--ink-soft)}
+.hero-btn-main{background:var(--orange);color:#fff;box-shadow:0 10px 24px -12px rgba(124,58,237,.7)}
+.hero-btn-sec{background:#0b0a10;color:#fff;border:1px solid #0b0a10}
+.hero-btn-sec:hover{background:#26232f}
+.hero-trust li{color:#3f3a4d;background:#fff;border:1px solid var(--border)}
+.hero-trust li b{color:var(--orange)}
+.hero-ship-note{color:var(--muted)}
+.hero-collab{color:var(--ink-soft);background:#fff;border:1px solid var(--border)}
+.hero-collab b{color:var(--text)}
+/* แถบข้อมูลใต้ hero = แถบดำ */
+.stats-row{background:#0b0a10;border-bottom:none}
+.stat-box{border-right-color:#24212d}
+.stat-num{color:#fff}
+.stat-lbl{color:#a8a3b8}
+.step-card{background:#fff;box-shadow:0 1px 0 rgba(11,10,16,.03)}
+.mat-section{background:var(--surface);border-top:1px solid var(--border)}
+.mat-section .section-title{color:var(--text)!important}
+.mat-section .section-sub{color:var(--muted)!important}
+.mat-showcase{background:#fff}
+.mat-showcase .mpt{background:rgba(124,58,237,.10);color:var(--orange)}
+.faq-q{background:#fff}
+/* footer ดำ */
+.landing-footer{background:#0b0a10;color:#a8a3b8;border-top:none}
+.landing-footer a{color:#d6d1e3}.landing-footer a:hover{color:#fff}
+/* auth */
+.auth-wrap{background:linear-gradient(180deg,#fff,#f6f2ff)}
+.auth-card{background:#fff;box-shadow:0 20px 50px -30px rgba(11,10,16,.35)}
+.auth-back:hover{background:rgba(11,10,16,.04)}
+/* app shell */
+.sidebar,.settings-panel,.models-panel,.bottom-bar,.mobile-nav{background:#fff}
+.snav-item.on{background:var(--ol)}
+.viewer-center{background:#f1eff7}
+.viewer-center::after{background:radial-gradient(ellipse at center,transparent 45%,#e9e5f2 95%)}
+.spinner{border-color:rgba(11,10,16,.1);border-top-color:var(--orange)}
+.viewer-loading{background:rgba(255,255,255,.92)}
+.upload-drop:hover{background:rgba(124,58,237,.03)}
+.upload-drop-box{background:#fff}
+.viewer-fname-bar,.vt-btn,.viewer-hint{background:rgba(255,255,255,.9);color:var(--ink-soft)}
+.vt-btn.on{background:var(--orange);color:#fff}
+.dim-title{color:var(--text)}
+.dim-lbl,.lock-lbl{color:var(--muted)}
+.ax-inp{background:#fff;border-color:var(--border-light);color:var(--text)}
+.lock-btn{background:#fff;border-color:var(--border-light);color:var(--muted)}
+.lock-btn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.pre-btn{background:#fff;border-color:var(--border-light);color:#3f3a4d}
+.pre-btn:hover{background:var(--surface);color:var(--text);border-color:#b9b0cc}
+.pre-btn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.di-val{color:var(--text)}.di-val.sub{color:#a19bb3}
+.estimate-btn.slicing{background:#e9e5f2!important;color:var(--muted)!important}
+.btn-green,.tl-dot.done{color:#fff}
+.warn-box{color:#b91c1c}
+.modal-bg{background:rgba(11,10,16,.45)}
+.modal{box-shadow:0 30px 70px -30px rgba(11,10,16,.45)}
+.badge.confirmed{background:rgba(5,150,105,.12);color:#047857}
+.badge.pending{background:rgba(124,58,237,.10);color:#6D28D9}
+.badge.qc{background:rgba(124,58,237,.10);color:#6D28D9}
+.badge.draft{background:#f1f0f5;color:#6b6680}
+.order-del-btn:hover{background:rgba(220,38,38,.06)}
+.demo-flag{background:#0b0a10!important;color:#ede9fe!important}
+/* เมนูล่างมือถือ: สูงคงที่ 64px ให้แถบราคาวางพอดี */
+@media (max-width:768px){
+  .mobile-nav{height:calc(64px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom)}
+  .mobile-nav-items{height:64px;align-items:stretch}
+  .mobile-nav-item{flex:1;justify-content:center;gap:3px;white-space:nowrap;font-size:10.5px;padding:4px 2px}
+  .mobile-nav-item svg{width:22px;height:22px;flex-shrink:0}
+}

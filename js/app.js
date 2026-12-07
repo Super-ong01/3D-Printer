@@ -399,15 +399,15 @@ function initViewer(){
   const canvas=document.getElementById('viewer-canvas');
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  renderer.setClearColor(0x0a0a0c,1);
+  renderer.setClearColor(0xf1eff7,1);
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(45,1,.01,10000);
   // แสง: ฟ้า/พื้น + ไฟส่องตามกล้อง (หมุนไปมุมไหนก็สว่าง เห็นรายละเอียด) + ไฟขอบด้านหลัง
-  scene.add(new THREE.HemisphereLight(0xffffff,0x30303a,.55));
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a84a0,.6));
   const key=new THREE.DirectionalLight(0xffffff,.75);key.position.set(.6,1,.8);camera.add(key);scene.add(camera);
   const rim=new THREE.DirectionalLight(0xffeedd,.3);rim.position.set(-3,2,-4);scene.add(rim);
   // ฐานพิมพ์ 250×250 mm ช่องละ 10 mm — ช่วยกะขนาดชิ้นงาน
-  const plate=new THREE.GridHelper(250,25,0x4a4a58,0x26262e);plate.material.transparent=true;plate.material.opacity=.55;scene.add(plate);
+  const plate=new THREE.GridHelper(250,25,0xb8b0cc,0xdcd7e8);plate.material.transparent=true;plate.material.opacity=.55;scene.add(plate);
   // Hide spinner on init — only show when actually loading
   document.getElementById('viewer-loading').style.display='none';
   resizeV();animateV();
@@ -2049,7 +2049,7 @@ if(mpAdd){
     r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
     r.setPixelRatio(Math.min(devicePixelRatio,1.75)); r.localClippingEnabled=true;
     sc=new THREE.Scene(); cam=new THREE.PerspectiveCamera(32,1,1,2000); cam.position.set(0,105,300); cam.lookAt(0,40,0);
-    sc.add(new THREE.HemisphereLight(0xf3efff,0x0b0814,.7));
+    sc.add(new THREE.HemisphereLight(0xf3efff,0xd9d2ea,.7));
     const k=new THREE.DirectionalLight(0xffffff,.9);k.position.set(80,140,120);sc.add(k);
     const rim=new THREE.DirectionalLight(0xA78BFA,.6);rim.position.set(-120,60,-80);sc.add(rim);
     // แจกันเกลียว 5 แฉก (แบบงาน spiral vase) — สร้าง geometry เอง
