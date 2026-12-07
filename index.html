@@ -28,11 +28,14 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <script>try{if(localStorage.getItem('orca_theme')==='orange')document.documentElement.setAttribute('data-theme','orange')}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=99c8cec9">
-<link rel="stylesheet" href="css/theme-orange.css?v=99c8cec9">
+<link rel="stylesheet" href="css/style.css?v=34c6ee28">
+<link rel="stylesheet" href="css/theme-orange.css?v=34c6ee28">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=99c8cec9"></script>
+<script defer src="js/app.js?v=34c6ee28"></script>
 <script type="application/ld+json">
 [
  {
@@ -133,7 +136,7 @@
     <div class="hero-copy">
       <div class="hero-collab"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><b>Orca Lab</b> × Print3DHub</div>
       <h1>รับพิมพ์ 3D ออนไลน์<br><span>ง่าย เร็ว แม่นยำ</span></h1>
-      <p>อัปโหลดไฟล์ ประเมินราคาทันที สั่งพิมพ์ได้เลย รองรับ FDM และ SLA Resin</p>
+      <p>อัปโหลดไฟล์ ประเมินราคาทันที สั่งพิมพ์ได้เลย <span class="nowrap">รองรับ FDM และ SLA Resin</span></p>
       <div class="hero-btns">
         <button class="hero-btn-main" id="hero-start-btn">อัปโหลดไฟล์ ดูราคาเลย →</button>
         <button class="hero-btn-sec" id="hero-how-btn">ดูวิธีใช้</button>
@@ -166,9 +169,9 @@
     <div class="section-title">วิธีใช้งาน 3 ขั้นตอน</div>
     <div class="section-sub">ง่ายกว่าที่คิด ไม่ต้องมีความรู้ด้าน 3D</div>
     <div class="steps-grid">
-      <div class="step-card"><div class="step-num">1</div><h3 style="font-size:16px;font-weight:700;margin-bottom:.5rem">อัปโหลดไฟล์</h3><p style="font-size:14px;color:var(--muted);line-height:1.6">รองรับ STL, STEP, 3MF ปรับขนาดได้อิสระทุกแกน</p></div>
-      <div class="step-card"><div class="step-num">2</div><h3 style="font-size:16px;font-weight:700;margin-bottom:.5rem">ตั้งค่าและประเมินราคา</h3><p style="font-size:14px;color:var(--muted);line-height:1.6">เลือกวัสดุ สี infill ดูราคาทันทีแบบ real-time</p></div>
-      <div class="step-card"><div class="step-num">3</div><h3 style="font-size:16px;font-weight:700;margin-bottom:.5rem">สั่งพิมพ์และรอรับ</h3><p style="font-size:14px;color:var(--muted);line-height:1.6">กรอกที่อยู่จัดส่ง ยืนยันออเดอร์ ติดตามสถานะได้ตลอด</p></div>
+      <div class="step-card"><div class="step-num">1</div><h3 style="font-size:16px;font-weight:700;margin-bottom:.5rem">อัปโหลดไฟล์</h3><p style="font-size:14px;color:var(--muted);line-height:1.6">รองรับ STL, STEP, 3MF ปรับขนาดได้ทุกแกน</p></div>
+      <div class="step-card"><div class="step-num">2</div><h3 style="font-size:16px;font-weight:700;margin-bottom:.5rem">ตั้งค่าและประเมินราคา</h3><p style="font-size:14px;color:var(--muted);line-height:1.6">เลือกวัสดุ สี และความแน่นเนื้อใน แล้วดูราคาได้ทันที</p></div>
+      <div class="step-card"><div class="step-num">3</div><h3 style="font-size:16px;font-weight:700;margin-bottom:.5rem">สั่งพิมพ์และรอรับ</h3><p style="font-size:14px;color:var(--muted);line-height:1.6">กรอกที่อยู่จัดส่ง ยืนยันออเดอร์ แล้วติดตามสถานะได้ตลอด</p></div>
     </div>
   </div>
   <div class="mat-section">
@@ -336,7 +339,7 @@
     <div class="models-panel" id="models-panel">
       <div class="mp-header">
         <span>โมเดล</span>
-        <span id="mp-count" style="font-size:10px;color:var(--muted);font-weight:400"></span>
+        <span id="mp-count" style="font-size:12px;color:var(--muted);font-weight:400"></span>
       </div>
       <div class="mp-body" id="mp-body">
         <div class="mp-add-btn" id="mp-add-btn" onclick="document.getElementById('file-input-multi').click()">
@@ -359,7 +362,7 @@
         <div class="sp-section" style="padding:0;overflow:hidden">
           <div class="dim-panel" style="border-radius:0;margin:0;background:var(--surface)">
             <div class="dim-header" onclick="toggleDim()" style="padding:11px 16px">
-              <span class="dim-title" style="font-size:11px;letter-spacing:1px">ขนาด</span>
+              <span class="dim-title" style="font-size:12px;letter-spacing:1px">ขนาด</span>
               <span class="dim-chev" id="dim-chev">▼</span>
             </div>
             <div id="dim-body" class="dim-body" style="padding:12px 16px 14px">
@@ -374,7 +377,7 @@
 
               <!-- Size row -->
               <div style="display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:6px;margin-bottom:6px;align-items:center">
-                <div style="font-size:11px;color:var(--muted)">ขนาด (mm)</div>
+                <div style="font-size:12px;color:var(--muted)">ขนาด (mm)</div>
                 <input type="number" class="ax-inp" id="sx" value="0" step="0.001" onchange="onSize('x')">
                 <input type="number" class="ax-inp" id="sy" value="0" step="0.001" onchange="onSize('y')">
                 <input type="number" class="ax-inp" id="sz" value="0" step="0.001" onchange="onSize('z')">
@@ -382,7 +385,7 @@
 
               <!-- Scale row -->
               <div style="display:grid;grid-template-columns:72px 28px 1fr 1fr 1fr;gap:6px;margin-bottom:8px;align-items:center">
-                <div style="font-size:11px;color:var(--muted)">สเกล</div>
+                <div style="font-size:12px;color:var(--muted)">สเกล</div>
                 <div class="lock-btn on" id="lock-btn" onclick="toggleLock()" style="width:26px;height:26px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><path d="M18 10V7a6 6 0 00-12 0v3H4v12h16V10h-2zM8 7a4 4 0 018 0v3H8V7z"/></svg></div>
                 <input type="number" class="ax-inp" id="scx" value="1.000" step="0.001" min="0.001" onchange="onScale('x')">
                 <input type="number" class="ax-inp" id="scy" value="1.000" step="0.001" min="0.001" onchange="onScale('y')">
@@ -401,9 +404,9 @@
 
               <!-- Info -->
               <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:4px">
-                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ปัจจุบัน</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
-                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
-                <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">ปัจจุบัน</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
               </div>
               <div class="warn-box" id="warn-box" style="margin-top:8px">⚠️ <span id="warn-txt">เกิน 245mm</span> — ปรับ scale</div>
             </div>
@@ -683,7 +686,7 @@
             ondrop="handleSlipDrop(event)">
             <div style="font-size:28px;margin-bottom:6px">🧾</div>
             <div style="font-size:13px;color:var(--muted)">คลิกหรือลากสลิปมาวางที่นี่</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:4px">JPG, PNG ไม่เกิน 5MB</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">JPG, PNG ไม่เกิน 5MB</div>
           </div>
           <input type="file" id="slip-file-input" accept="image/*" style="display:none" onchange="previewSlip(this.files[0])">
           <div id="slip-preview-wrap" style="display:none;margin-top:10px;text-align:center">
@@ -717,7 +720,7 @@
           <div class="admin-nav-item" onclick="switchAdmin('materials',this)">🧵 วัสดุ & สี</div>
           <div class="admin-nav-item" onclick="switchAdmin('orders',this)">📦 ออเดอร์</div>
           <div class="admin-nav-item" onclick="switchAdmin('coupons',this)">🎟️ Coupon</div>
-          <div class="admin-nav-item" onclick="switchAdmin('trash',this);renderTrash()">🗑️ ถังขยะ <span id="trash-count" style="margin-left:auto;font-size:11px;color:var(--muted)"></span></div>
+          <div class="admin-nav-item" onclick="switchAdmin('trash',this);renderTrash()">🗑️ ถังขยะ <span id="trash-count" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></div>
           <div class="admin-nav-item" style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px;color:var(--muted)" onclick="showApp('print',null)">← กลับหน้าหลัก</div>
         </div>
       </div>
@@ -791,7 +794,7 @@
         <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">ออเดอร์ที่ลบจะอยู่ที่นี่ ลูกค้าจะไม่เห็นในประวัติแล้ว กด "กู้คืน" เพื่อเอากลับ หรือ "ลบถาวร" เพื่อลบออกจาก database (กู้คืนไม่ได้)</div>
         <div class="card" style="overflow-x:auto"><div id="adm-trash-table"></div></div>
       </div>
-      <div class="admin-section" id="adm-orders"><div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between">จัดการออเดอร์<button hidden onclick="debugFetchOrders()" style="font-size:11px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--mono)">🔍 ดู raw API</button></div><div id="adm-orders-table"></div></div>
+      <div class="admin-section" id="adm-orders"><div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between">จัดการออเดอร์<button hidden onclick="debugFetchOrders()" style="font-size:12px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--mono)">🔍 ดู raw API</button></div><div id="adm-orders-table"></div></div>
       <div class="admin-section" id="adm-coupons">
         <div class="admin-section-title">จัดการ Coupon</div>
         <div class="card" style="margin-bottom:1rem"><div class="card-header">เพิ่ม Coupon</div><div style="padding:1.25rem"><div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end"><div class="fg" style="margin:0"><label>รหัส</label><input type="text" id="new-coupon-code" placeholder="SAVE20" style="text-transform:uppercase"></div><div class="fg" style="margin:0"><label>ส่วนลด</label><input type="number" id="new-coupon-val" placeholder="20"></div><div class="fg" style="margin:0"><label>ประเภท</label><select id="new-coupon-type"><option value="percent">%</option><option value="fixed">฿</option></select></div><button class="btn btn-primary" onclick="addCoupon()">เพิ่ม</button></div></div></div>
