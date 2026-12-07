@@ -390,8 +390,8 @@ function loadModel(buf,fname){
   document.getElementById('viewer-loading').style.display='flex';
   setTimeout(()=>{
     try{
-      const ext=fname.split('.').pop().toLowerCase();
-      let geo=ext==='stl'?parseSTL(buf):new THREE.BoxGeometry(72,50,99);
+      // buf เป็น STL เสมอ (STEP ถูกแปลงเป็น STL แล้ว) — เดิมไฟล์ที่ไม่ใช่ .stl จะได้กล่องปลอม 72×50×99
+      let geo=parseSTL(buf);
       geo.computeBoundingBox();const bb=geo.boundingBox;
       geo.translate(-(bb.max.x+bb.min.x)/2,-(bb.max.y+bb.min.y)/2,-(bb.max.z+bb.min.z)/2);
       if(meshObj)scene.remove(meshObj);
@@ -1413,6 +1413,13 @@ async function doEstimate(){
     showSliceStatus('⏳ กำลังประเมินอยู่ รอให้เสร็จก่อน','error');
     return;
   }
+  // ใช้ไฟล์ของโมเดลที่เลือกอยู่เสมอ (เดิมถ้าเป็น STEP/3MF จะเผลอส่ง STL ไฟล์ก่อนหน้าไปคิดราคา)
+  const am=models.find(x=>x.id===activeModelId);
+  if(am){
+    if(am.converting){showSliceStatus('⏳ กำลังแปลงไฟล์ STEP รอสักครู่','error');return;}
+    currentFile=am.file;
+    window._origSTLBuffer=window._allSTLBuffers[am.id]||null;
+  }
   if(!currentFile){
     showSliceStatus('⚠ กรุณาอัปโหลดไฟล์ก่อน','error');
     unlockEstimateBtn();
@@ -1598,7 +1605,7 @@ window._allSTLBuffers={};
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 
 function addModels(files){
-  const allowed=['.stl','.step','.3mf','.obj'];
+  const allowed=['.stl','.step','.stp','.3mf','.obj'];
   const validFiles=[...files].filter(f=>allowed.some(ext=>f.name.toLowerCase().endsWith(ext)));
   if(!validFiles.length) return;
   validFiles.forEach(f=>{
@@ -1610,7 +1617,23 @@ function addModels(files){
     const r=new FileReader();
     r.onload=ev=>{
       // STL only สำหรับ viewer และ slicer
-      if(f.name.toLowerCase().endsWith('.stl')){
+      const lower=f.name.toLowerCase();
+      if(lower.endsWith('.step')||lower.endsWith('.stp')){
+        // STEP → แปลงเป็น STL ในเบราว์เซอร์ (OpenCascade) เพื่อพรีวิวและส่งไป slice
+        document.getElementById('upload-area').style.display='none';
+        m.converting=true; renderModelsList();
+        showSliceStatus('กำลังแปลงไฟล์ STEP... (ครั้งแรกอาจใช้เวลาสักครู่)','loading');
+        stepToSTL(ev.target.result).then(stl=>{
+          window._allSTLBuffers[id]=stl;
+          m.converting=false;
+          if(!activeModelId||activeModelId===id) setActiveModel(id); else renderModelsList();
+          showSliceStatus('แปลงไฟล์ STEP สำเร็จ — กดปุ่ม Estimated เพื่อคำนวณราคา','info');
+        }).catch(err=>{
+          console.error('[STEP]',err);
+          m.converting=false; m.convertError=true; renderModelsList();
+          showSliceStatus('⚠ เปิดไฟล์ STEP นี้ไม่ได้ — ลอง export เป็น STL แล้วอัปโหลดใหม่','error');
+        });
+      } else if(lower.endsWith('.stl')){
         window._allSTLBuffers[id]=ev.target.result;
         const dv=new DataView(ev.target.result);
         m.nonManifold=dv.getUint32(80,true)<4;
@@ -1652,6 +1675,43 @@ async function uploadFileToCloud(m){
     m.uploading=false;
     console.warn('[Upload] Failed:', e.message);
   }
+}
+
+/* ============ STEP → STL (OpenCascade WASM, โหลดเฉพาะตอนมีไฟล์ STEP) ============ */
+const OCCT_BASE='https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/';
+let _occtPromise=null;
+function loadOcct(){
+  if(_occtPromise) return _occtPromise;
+  _occtPromise=new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=OCCT_BASE+'occt-import-js.js';
+    s.onload=()=>occtimportjs({locateFile:f=>OCCT_BASE+f}).then(resolve,reject);
+    s.onerror=()=>reject(new Error('โหลดตัวอ่านไฟล์ STEP ไม่สำเร็จ'));
+    document.head.appendChild(s);
+  }).catch(e=>{_occtPromise=null;throw e;});
+  return _occtPromise;
+}
+async function stepToSTL(arrayBuffer){
+  const occt=await loadOcct();
+  const res=occt.ReadStepFile(new Uint8Array(arrayBuffer),{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.001,angularDeflection:0.5});
+  if(!res||!res.success||!res.meshes?.length) throw new Error('STEP ไม่มีรูปทรงที่อ่านได้');
+  let triCount=0;
+  res.meshes.forEach(m=>{triCount+=m.index.array.length/3;});
+  const buf=new ArrayBuffer(84+triCount*50), dv=new DataView(buf);
+  dv.setUint32(80,triCount,true);
+  let off=84;
+  for(const m of res.meshes){
+    const P=m.attributes.position.array, I=m.index.array;
+    for(let t=0;t<I.length;t+=3){
+      const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;
+      const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+      dv.setFloat32(off,nx/l,true);dv.setFloat32(off+4,ny/l,true);dv.setFloat32(off+8,nz/l,true);off+=12;
+      for(const v of [a,b,c]){dv.setFloat32(off,P[v],true);dv.setFloat32(off+4,P[v+1],true);dv.setFloat32(off+8,P[v+2],true);off+=12;}
+      off+=2;
+    }
+  }
+  return buf;
 }
 
 function setActiveModel(id){
@@ -1846,6 +1906,8 @@ function renderModelsList(){
       <div class="mp-tags">
         <span class="mp-tag mp-tag-${(m.settings?.tech||S.tech)==='fdm'?'fdm':'sla'}">${(m.settings?.tech||S.tech).toUpperCase()}</span>
         ${m.nonManifold?'<span class="mp-tag mp-tag-warn">⚠ Non-Manifold</span>':''}
+        ${m.converting?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⚙ กำลังแปลง STEP</span>':''}
+        ${m.convertError?'<span class="mp-tag mp-tag-warn">⚠ เปิดไฟล์ไม่ได้</span>':''}
         ${m.uploading?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⬆ uploading</span>':''}
         ${m.fileUrl&&!m.uploading?'<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">☁ saved</span>':''}
         ${badge}
