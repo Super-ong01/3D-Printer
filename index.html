@@ -3,41 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Print3DHub — รับพิมพ์ 3D ออนไลน์ ประเมินราคาทันที | FDM & SLA Resin กรุงเทพฯ</title>
+<title>Orca Lab × Print3DHub — รับพิมพ์ 3D ออนไลน์ ประเมินราคาทันที | FDM & SLA Resin กรุงเทพฯ</title>
 <meta name="description" content="รับพิมพ์งาน 3D ออนไลน์ อัปโหลดไฟล์ STL, STEP, 3MF แล้วรู้ราคาทันทีจากการ slice จริง รองรับ PLA, PETG, ASA, TPU และ SLA Resin จัดส่งทั่วไทยทางไปรษณีย์">
 <link rel="canonical" href="https://print3dhub.net/">
-<meta name="theme-color" content="#0d0d0f">
+<meta name="theme-color" content="#09080d">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="index,follow">
 <!-- Social share (LINE / Facebook / X) -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Print3DHub">
+<meta property="og:site_name" content="Orca Lab × Print3DHub">
 <meta property="og:locale" content="th_TH">
 <meta property="og:url" content="https://print3dhub.net/">
-<meta property="og:title" content="Print3DHub — รับพิมพ์ 3D ออนไลน์ ประเมินราคาทันที">
+<meta property="og:title" content="Orca Lab × Print3DHub — รับพิมพ์ 3D ออนไลน์ ประเมินราคาทันที">
 <meta property="og:description" content="อัปโหลดไฟล์ 3D แล้วรู้ราคาทันที รองรับ FDM และ SLA Resin จัดส่งทั่วไทย">
 <meta property="og:image" content="https://print3dhub.net/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Icons -->
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/orca-favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/orca-apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1d7b3598">
+<script>try{if(localStorage.getItem('orca_theme')==='orange')document.documentElement.setAttribute('data-theme','orange')}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=99c8cec9">
+<link rel="stylesheet" href="css/theme-orange.css?v=99c8cec9">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=1d7b3598"></script>
+<script defer src="js/app.js?v=99c8cec9"></script>
 <script type="application/ld+json">
 [
  {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "name": "Print3DHub",
+  "name": "Orca Lab × Print3DHub",
   "url": "https://print3dhub.net/",
   "image": "https://print3dhub.net/og-image.png",
   "logo": "https://print3dhub.net/favicon-512x512.png",
@@ -102,13 +103,15 @@
 <!-- ===== TOP NAV (landing only) ===== -->
 <nav class="nav" id="app-nav">
   <div class="nav-left">
-    <a class="nav-logo" href="/" onclick="event.preventDefault();gotoLanding()" style="text-decoration:none;color:inherit">Print<span>3D</span>Hub</a>
+    <a class="nav-logo brand" href="/" onclick="event.preventDefault();gotoLanding()" aria-label="Orca Lab × Print3DHub หน้าแรก"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></a>
   </div>
   <div class="nav-r" id="nav-r">
-    <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span></button>
+    <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid var(--border-light);color:var(--text);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:var(--orange);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)">สมัครใช้งาน</button>
   </div>
   <div class="nav-r" id="nav-user" style="display:none">
+    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span></button>
     <button class="btn btn-outline btn-sm" id="save-quote-btn-nav" onclick="saveQuote()" style="display:none">บันทึกใบเสนอราคา</button>
     <div class="user-avatar" id="user-avatar" onclick="toggleUserMenu()">U</div>
     <div class="user-menu" id="user-menu">
@@ -116,6 +119,7 @@
       <div class="umi" onclick="showApp('orders',null)">ประวัติคำสั่งซื้อ</div>
       <div class="umi" onclick="showApp('quotes',null)">ใบเสนอราคา</div>
       <div class="umi" id="admin-menu-item" onclick="showAdmin()" style="display:none">⚙️ Admin Panel</div>
+      <div class="umi" onclick="toggleTheme()">🎨 สลับธีมสี ม่วง/ส้ม</div>
       <div class="umi red" onclick="logout()">ออกจากระบบ</div>
     </div>
   </div>
@@ -127,7 +131,7 @@
   <div class="hero">
     <canvas id="hero-3d" aria-hidden="true"></canvas>
     <div class="hero-copy">
-      <div class="hero-badge">🚀 พร้อมรับงานทันที</div>
+      <div class="hero-collab"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><b>Orca Lab</b> × Print3DHub</div>
       <h1>รับพิมพ์ 3D ออนไลน์<br><span>ง่าย เร็ว แม่นยำ</span></h1>
       <p>อัปโหลดไฟล์ ประเมินราคาทันที สั่งพิมพ์ได้เลย รองรับ FDM และ SLA Resin</p>
       <div class="hero-btns">
@@ -137,10 +141,10 @@
       <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:8px">
         <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
         <div style="display:flex;align-items:baseline;gap:3px">
-          <span style="font-size:13px;color:rgba(255,255,255,.4)">ราคาเริ่มต้นเพียง</span>
+          <span style="font-size:13px;color:var(--muted)">ราคาเริ่มต้นเพียง</span>
           <span style="font-size:16px;color:var(--orange)">฿</span>
           <span style="font-size:36px;font-weight:700;color:var(--orange);line-height:1">50</span>
-          <span style="font-size:13px;color:rgba(255,255,255,.4)">/ชิ้น</span>
+          <span style="font-size:13px;color:var(--muted)">/ชิ้น</span>
         </div>
         <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
       </div>
@@ -214,7 +218,7 @@
       <a href="https://line.me/ti/p/zMjFtLkalt" target="_blank" rel="noopener">LINE</a>
       <a href="tel:0876183448">โทร 087-618-3448</a>
     </nav>
-    © <span id="footer-year">2026</span> Print3DHub — บริการพิมพ์ 3D ออนไลน์ครบวงจร · ใกล้ MRT บางอ้อ กรุงเทพฯ
+    © <span id="footer-year">2026</span> Orca Lab × Print3DHub — บริการพิมพ์ 3D ออนไลน์ครบวงจร · ใกล้ MRT บางอ้อ กรุงเทพฯ
   </footer>
 </div>
 
@@ -222,7 +226,7 @@
 <div id="pg-login" class="pg">
   <div class="auth-wrap">
     <div class="auth-card" style="text-align:center">
-      <div class="auth-logo" style="font-size:28px;margin-bottom:8px">Print<span>3D</span>Hub</div>
+      <div class="auth-brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt="Orca Lab"><img class="logo-orange" src="assets/orca-logo-orange.png" alt="Orca Lab"><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></div>
       <div class="auth-subtitle" id="auth-reason" style="margin-bottom:2rem">เข้าสู่ระบบเพื่อใช้งาน</div>
 
       <!-- Google Sign-In Button -->
@@ -265,10 +269,7 @@
 
         <!-- Logo header -->
         <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer" title="กลับหน้าหลัก">
-          <div class="sidebar-logo-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          </div>
-          <span style="color:var(--text);font-weight:800;letter-spacing:-.3px">Print<span style="color:var(--orange)">3D</span>Hub</span>
+          <span class="brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
         </div>
 
         <!-- Nav items -->
@@ -293,6 +294,7 @@
 
         <!-- User block at bottom — fixed bottom-left like Chalawan3D -->
         <div class="sidebar-bottom" id="sidebar-bottom-el" style="display:none">
+          <div class="sidebar-theme"><span>ธีมสี</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span><span class="tt-label">ส้ม</span></button></div>
           <div class="sidebar-user-block">
             <div class="sidebar-avatar" id="sidebar-avatar">G</div>
             <div class="sidebar-user-info">
@@ -355,7 +357,7 @@
 
         <!-- Dimensions — อยู่บนสุด -->
         <div class="sp-section" style="padding:0;overflow:hidden">
-          <div class="dim-panel" style="border-radius:0;margin:0;background:#1C1C1C">
+          <div class="dim-panel" style="border-radius:0;margin:0;background:var(--surface)">
             <div class="dim-header" onclick="toggleDim()" style="padding:11px 16px">
               <span class="dim-title" style="font-size:11px;letter-spacing:1px">ขนาด</span>
               <span class="dim-chev" id="dim-chev">▼</span>
@@ -398,7 +400,7 @@
               </div>
 
               <!-- Info -->
-              <div style="border-top:1px solid #2A2A2A;padding-top:8px;display:flex;flex-direction:column;gap:4px">
+              <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ปัจจุบัน</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
                 <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
                 <div style="display:flex;gap:8px;font-size:11px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
@@ -512,7 +514,7 @@
   <!-- BOTTOM BAR -->
   <div class="bottom-bar" id="bottom-bar">
     <div style="display:flex;align-items:center;gap:12px;padding-left:220px">
-      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:#555;font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
+      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:var(--card);border:1px solid var(--border-light);border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:var(--muted);font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
       <div>
         <div class="bb-queue" id="bb-queue-status" style="display:none">ในคิว: <span>—</span></div>
         <div style="font-size:12px;color:var(--muted)" id="bb-time">อัปโหลดไฟล์ แล้วกด “คำนวณราคา”</div>
@@ -530,8 +532,7 @@
   <div class="app-body">
     <div class="sidebar"><div class="sidebar-inner">
       <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer">
-        <div class="sidebar-logo-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
-        <span style="color:var(--text);font-weight:800;letter-spacing:-.3px">Print<span style="color:var(--orange)">3D</span>Hub</span>
+        <span class="brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
       </div>
       <div class="sidebar-nav">
         <div class="snav-item" id="snav-print-orders" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
@@ -540,6 +541,7 @@
         <div class="snav-item" id="admin-sidebar-item2" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-orders" style="display:none">
+          <div class="sidebar-theme"><span>ธีมสี</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span><span class="tt-label">ส้ม</span></button></div>
         <div class="sidebar-user-block">
           <div class="sidebar-avatar" id="sidebar-avatar-orders">G</div>
           <div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-name-orders">Guest</div><div class="sidebar-user-role">ผู้ใช้งาน</div></div>
@@ -569,8 +571,7 @@
   <div class="app-body">
     <div class="sidebar"><div class="sidebar-inner">
       <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer">
-        <div class="sidebar-logo-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
-        <span style="color:var(--text);font-weight:800;letter-spacing:-.3px">Print<span style="color:var(--orange)">3D</span>Hub</span>
+        <span class="brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
       </div>
       <div class="sidebar-nav">
         <div class="snav-item" id="snav-print-quotes" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
@@ -579,6 +580,7 @@
         <div class="snav-item" id="admin-sidebar-item3" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-quotes" style="display:none">
+          <div class="sidebar-theme"><span>ธีมสี</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span><span class="tt-label">ส้ม</span></button></div>
         <div class="sidebar-user-block">
           <div class="sidebar-avatar" id="sidebar-avatar-quotes">G</div>
           <div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-name-quotes">Guest</div><div class="sidebar-user-role">ผู้ใช้งาน</div></div>
