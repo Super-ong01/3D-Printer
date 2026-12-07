@@ -2049,9 +2049,9 @@ if(mpAdd){
     r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
     r.setPixelRatio(Math.min(devicePixelRatio,1.75)); r.localClippingEnabled=true;
     sc=new THREE.Scene(); cam=new THREE.PerspectiveCamera(32,1,1,2000); cam.position.set(0,105,300); cam.lookAt(0,40,0);
-    sc.add(new THREE.HemisphereLight(0xfff1e6,0x1a0a05,.7));
+    sc.add(new THREE.HemisphereLight(0xf3efff,0x0b0814,.7));
     const k=new THREE.DirectionalLight(0xffffff,.9);k.position.set(80,140,120);sc.add(k);
-    const rim=new THREE.DirectionalLight(0xff7a33,.6);rim.position.set(-120,60,-80);sc.add(rim);
+    const rim=new THREE.DirectionalLight(0xA78BFA,.6);rim.position.set(-120,60,-80);sc.add(rim);
     // แจกันเกลียว 5 แฉก (แบบงาน spiral vase) — สร้าง geometry เอง
     const H=110,SEG=160,LAY=110,pos=[],idx=[];
     for(let j=0;j<=LAY;j++){const y=j/LAY*H,t=j/LAY;
@@ -2062,7 +2062,7 @@ if(mpAdd){
     for(let j=0;j<LAY;j++)for(let i=0;i<SEG;i++){const a=j*(SEG+1)+i,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
     clip=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
-    mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xE8530A,roughness:.55,metalness:.05,side:THREE.DoubleSide,clippingPlanes:[clip]}));
+    mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8B5CF6,roughness:.55,metalness:.05,side:THREE.DoubleSide,clippingPlanes:[clip]}));
     sc.add(mesh);
     const plate=new THREE.Mesh(new THREE.CylinderGeometry(78,78,3,64),new THREE.MeshStandardMaterial({color:0x22222a,roughness:.9}));plate.position.y=-1.6;sc.add(plate);
     const grid=new THREE.PolarGridHelper(76,12,6,64,0x3a3a46,0x2c2c36);grid.position.y=.1;sc.add(grid);
