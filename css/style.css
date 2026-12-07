@@ -856,3 +856,8 @@ button,input,select,textarea{font-family:var(--font)}
 }
 .nav-r button{white-space:nowrap}
 @media (max-width:400px){#nav-r button:last-child{display:none}.nav-r{gap:6px}.brand-name b{font-size:16px}}
+/* มือถือ: ส่วนแรก (hero + แถบข้อมูล) เต็มจอพอดี ไม่เห็นหัวข้อถัดไป — ใช้ svh = ความสูงที่เห็นจริงตอนมีแถบที่อยู่ของเบราว์เซอร์ */
+@media (max-width:600px){
+  .hero-screen{min-height:100vh;min-height:100svh}
+  .hero-screen>.hero{display:flex;flex-direction:column;justify-content:center}
+}
