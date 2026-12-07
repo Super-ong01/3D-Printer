@@ -29,9 +29,9 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=d5dbca5f">
+<link rel="stylesheet" href="css/style.css?v=5c4cf924">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=d5dbca5f"></script>
+<script defer src="js/app.js?v=5c4cf924"></script>
 <script type="application/ld+json">
 [
  {
@@ -307,7 +307,7 @@
 
     <!-- VIEWER CENTER -->
     <div class="viewer-center" id="viewer-center">
-      <input type="file" class="hidden-input" id="file-input" accept=".stl,.STL,.step,.STEP,.3mf,.3MF">
+      <input type="file" class="hidden-input" id="file-input" accept=".stl,.STL,.step,.STEP,.stp,.STP,.3mf,.3MF">
       <div class="upload-drop" id="upload-area" onclick="document.getElementById('file-input').click()">
         <div class="upload-drop-box">
           <div class="upload-plus">+</div>
@@ -336,7 +336,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Click or drag to add a model</span>
         </div>
-        <input type="file" id="file-input-multi" accept=".stl,.STL" multiple style="display:none">
+        <input type="file" id="file-input-multi" accept=".stl,.STL,.step,.STEP,.stp,.STP,.3mf,.3MF" multiple style="display:none">
         <div id="mp-list"></div>
       </div>
     </div>

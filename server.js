@@ -476,7 +476,7 @@ const fileUpload = multer({
   limits: { fileSize: 100 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (['.stl','.step','.3mf','.obj'].includes(ext)) cb(null, true);
+    if (['.stl','.step','.stp','.3mf','.obj'].includes(ext)) cb(null, true);
     else cb(new Error('ไฟล์ต้องเป็น STL, STEP, 3MF หรือ OBJ เท่านั้น'));
   }
 });
@@ -650,7 +650,7 @@ const upload = multer({
   storage,
   limits: { fileSize: 100 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (['.stl','.step','.3mf'].includes(path.extname(file.originalname).toLowerCase())) cb(null, true);
+    if (['.stl','.step','.stp','.3mf'].includes(path.extname(file.originalname).toLowerCase())) cb(null, true);
     else cb(new Error('ไฟล์ต้องเป็น STL, STEP หรือ 3MF'));
   }
 });
