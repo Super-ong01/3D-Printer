@@ -32,10 +32,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <script>try{if(localStorage.getItem('orca_theme')==='orange')document.documentElement.setAttribute('data-theme','orange')}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=06c068fc">
-<link rel="stylesheet" href="css/theme-orange.css?v=06c068fc">
+<link rel="stylesheet" href="css/style.css?v=655b0b6f">
+<link rel="stylesheet" href="css/theme-orange.css?v=655b0b6f">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=06c068fc"></script>
+<script defer src="js/app.js?v=655b0b6f"></script>
 <script type="application/ld+json">
 [
  {
@@ -139,21 +139,15 @@
       <p>อัปโหลดไฟล์ ประเมินราคาทันที สั่งพิมพ์ได้เลย <span class="nowrap">รองรับ FDM และ SLA Resin</span></p>
       <div class="hero-btns">
         <button class="hero-btn-main" id="hero-start-btn">อัปโหลดไฟล์ ดูราคาเลย →</button>
-        <button class="hero-btn-sec" id="hero-how-btn">ดูวิธีใช้</button>
+        <button class="hero-btn-sec" id="hero-how-btn">ดูวิธีใช้ <span aria-hidden="true">↓</span></button>
       </div>
-      <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:8px">
-        <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
-        <div style="display:flex;align-items:baseline;gap:3px">
-          <span style="font-size:13px;color:var(--muted)">ราคาเริ่มต้นเพียง</span>
-          <span style="font-size:16px;color:var(--orange)">฿</span>
-          <span style="font-size:36px;font-weight:700;color:var(--orange);line-height:1">50</span>
-          <span style="font-size:13px;color:var(--muted)">/ชิ้น</span>
-        </div>
-        <div style="width:40px;height:1px;background:rgba(255,255,255,.15)"></div>
+      <div class="hero-price">
+        <span class="hp-lbl">ราคาเริ่มต้นเพียง</span>
+        <span class="hp-num"><small>฿</small>50</span><span class="hp-unit">/ชิ้น</span>
+        <span class="hp-ship">+ ค่าส่งไปรษณีย์ทั่วไทย ฿50</span>
       </div>
-      <div class="hero-ship-note">+ ค่าส่งไปรษณีย์ทั่วไทย ฿50</div>
       <ul class="hero-trust">
-        <li><b>✓</b>ราคาจากการ slice จริง</li>
+        <li><b>✓</b>ราคาจาก slice จริง</li>
         <li><b>✓</b>STL · STEP · 3MF</li>
         <li><b>✓</b>จัดส่งทั่วไทย</li>
       </ul>
