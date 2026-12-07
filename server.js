@@ -80,7 +80,7 @@ const str = (v, max = 500) => (v === undefined || v === null) ? undefined : Stri
 const num = (v, min, max, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
 const isObjectId = id => mongoose.Types.ObjectId.isValid(id);
 const ORDER_STATUSES = ['pending','confirmed','printing','qc','shipped','done','cancelled'];
-const SHIPPING_FEES  = [0, 50]; // ต้องตรงกับตัวเลือกใน index.html (#o-ship)
+const SHIPPING_FEE   = 50; // จัดส่งไปรษณีย์ไทยอย่างเดียว — ต้องตรงกับ #o-ship ใน index.html
 
 // ===== MONGODB =====
 if (MONGODB_URI) {
@@ -297,7 +297,7 @@ app.post('/orders', auth, orderLimiter, async (req, res) => {
       };
     });
 
-    const shipping = SHIPPING_FEES.includes(Number(b.shipping)) ? Number(b.shipping) : 0;
+    const shipping = SHIPPING_FEE; // บังคับค่าส่งฝั่ง server (หน้าเว็บเก่าที่ค้างแคชเลือกส่งฟรีไม่ได้)
     let coupon = null, discount = 0;
     if (b.coupon) {
       const code = String(b.coupon).trim().toUpperCase();
@@ -315,7 +315,7 @@ app.post('/orders', auth, orderLimiter, async (req, res) => {
       files: str(b.files, 1000), fileUrls, perFileDetails,
       slipUrl: (typeof b.slipUrl === 'string' && b.slipUrl.startsWith('https://res.cloudinary.com/')) ? b.slipUrl : undefined,
       slipUploadedAt: b.slipUrl ? new Date() : undefined,
-      shipping, shippingMethod: str(b.shippingMethod, 100),
+      shipping, shippingMethod: 'ไปรษณีย์ไทย',
       tech: str(b.tech, 10), material: str(b.material, 30), color: str(b.color, 30), size: str(b.size, 60),
       qty: Math.round(num(b.qty, 1, 9999, 1)), infill: num(b.infill, 0, 100, 25), layer: str(b.layer, 10),
       note: str(b.note, 1000), coupon: coupon ? coupon.code : undefined, discount,

@@ -662,21 +662,6 @@ function updateOrderTotal(){
       </div>`;
     }).join('');
   }
-  // แสดง note ตามวิธีจัดส่ง
-  const noteEl=document.getElementById('ship-note');
-  if(noteEl){
-    const opt=sel?.options[sel?.selectedIndex];
-    const txt=opt?.text||'';
-    if(txt.includes('รับเอง')){
-      noteEl.style.display='block';
-      noteEl.innerHTML='📍 <strong>ที่อยู่ร้าน:</strong> ใกล้สถานี MRT บางอ้อ — ติดต่อนัดรับได้ที่ 087-618-3448';
-    } else if(txt.includes('Grab')){
-      noteEl.style.display='block';
-      noteEl.innerHTML='🛵 <strong>Grab ส่งด่วน:</strong> ค่าส่ง Grab ชำระปลายทางแยกต่างหาก เราจะติดต่อนัดเวลาส่งหลังยืนยัน order';
-    } else {
-      noteEl.style.display='none';
-    }
-  }
   return grand;
 }
 function openOrderModal(){
@@ -722,8 +707,7 @@ async function submitOrder(){
   }));
   const shipEl=document.getElementById('o-ship');
   const ship=parseInt(shipEl?.value||0);
-  const shippingMethodText=shipEl?.options[shipEl?.selectedIndex]?.text||'รับเอง';
-  const shippingMethod=shippingMethodText.includes('Grab')?'Grab (ชำระปลายทาง)':shippingMethodText;
+  const shippingMethod='ไปรษณีย์ไทย'; // จัดส่งทางไปรษณีย์อย่างเดียว (Grab ตกลงกันทาง LINE)
   // เก็บ orderData ไว้ใน window เพื่อใช้ตอน submitSlip
   window._pendingOrderData={orderId:'ORD-'+Date.now(),files:fileList,fileUrls,perFileDetails,
     tech:S.tech==='fdm'?'FDM':'SLA',material:S.matName,color:S.color,
