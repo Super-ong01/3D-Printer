@@ -255,7 +255,9 @@ function showSidebarBottom(){
 }
 
 function toggleUserMenu(){document.getElementById('user-menu').classList.toggle('on');}
-document.addEventListener('click',e=>{if(!e.target.closest('#user-avatar')&&!e.target.closest('#user-menu'))document.getElementById('user-menu').classList.remove('on');});
+document.addEventListener('click',e=>{if(!e.target.closest('#user-avatar')&&!e.target.closest('#user-menu')&&!e.target.closest('#mobile-nav-user'))document.getElementById('user-menu').classList.remove('on');});
+// เมนูบัญชีอยู่ใน nav ด้านบนซึ่งถูกซ่อนในหน้า app → ย้ายไปไว้ที่ body เพื่อให้ปุ่ม "บัญชี" บนมือถือเปิดได้
+(()=>{const m=document.getElementById('user-menu');if(m)document.body.appendChild(m);})();
 
 /* ============ PAGE NAV ============ */
 function showPage(id){
@@ -312,6 +314,8 @@ function showApp(section,el){
   // update active nav item across all sidebar instances
   document.querySelectorAll('.snav-item').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('[id^="snav-'+section+'"]').forEach(s=>s.classList.add('on'));
+  updateMobileNav(section);
+  document.getElementById('user-menu')?.classList.remove('on');
   if(section==='orders'){renderOrders();requestAnimationFrame(resizeV);}
   if(section==='quotes'){renderQuotes();requestAnimationFrame(resizeV);}
   if(section==='print')requestAnimationFrame(resizeV);
