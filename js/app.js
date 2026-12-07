@@ -2051,7 +2051,8 @@ if(mpAdd){
     sc=new THREE.Scene(); cam=new THREE.PerspectiveCamera(32,1,1,2000); cam.position.set(0,105,300); cam.lookAt(0,40,0);
     sc.add(new THREE.HemisphereLight(0xf3efff,0xd9d2ea,.7));
     const k=new THREE.DirectionalLight(0xffffff,.9);k.position.set(80,140,120);sc.add(k);
-    const rim=new THREE.DirectionalLight(0xA78BFA,.6);rim.position.set(-120,60,-80);sc.add(rim);
+    const rim=new THREE.DirectionalLight(isOrange()?0xff7a33:0xA78BFA,.6);rim.position.set(-120,60,-80);sc.add(rim);
+    window._heroTheme=o=>{mesh&&mesh.material.color.setHex(o?0xE8530A:0x8B5CF6);rim.color.setHex(o?0xff7a33:0xA78BFA);};
     // แจกันเกลียว 5 แฉก (แบบงาน spiral vase) — สร้าง geometry เอง
     const H=110,SEG=160,LAY=110,pos=[],idx=[];
     for(let j=0;j<=LAY;j++){const y=j/LAY*H,t=j/LAY;
@@ -2062,7 +2063,7 @@ if(mpAdd){
     for(let j=0;j<LAY;j++)for(let i=0;i<SEG;i++){const a=j*(SEG+1)+i,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
     clip=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
-    mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8B5CF6,roughness:.55,metalness:.05,side:THREE.DoubleSide,clippingPlanes:[clip]}));
+    mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:isOrange()?0xE8530A:0x8B5CF6,roughness:.55,metalness:.05,side:THREE.DoubleSide,clippingPlanes:[clip]}));
     sc.add(mesh);
     const plate=new THREE.Mesh(new THREE.CylinderGeometry(78,78,3,64),new THREE.MeshStandardMaterial({color:0x22222a,roughness:.9}));plate.position.y=-1.6;sc.add(plate);
     const grid=new THREE.PolarGridHelper(76,12,6,64,0x3a3a46,0x2c2c36);grid.position.y=.1;sc.add(grid);
@@ -2089,27 +2090,28 @@ if(mpAdd){
 })();
 
 
-/* ============ สลับธีมสว่าง/มืด ============ */
-function isDark(){return document.documentElement.getAttribute('data-theme')==='dark';}
+/* ============ สลับธีมสี: ม่วง (Orca Lab, ค่าเริ่มต้น) / ส้ม (สีเดิม) ============ */
+function isOrange(){return document.documentElement.getAttribute('data-theme')==='orange';}
 let _viewerPlate=null;
 function applyViewerTheme(){
   if(typeof renderer==='undefined'||!renderer||typeof scene==='undefined'||!scene) return;
-  const dark=isDark();
-  renderer.setClearColor(dark?0x0a0a0c:0xf1eff7,1);
+  const o=isOrange();
+  renderer.setClearColor(o?0x0a0a0c:0xf1eff7,1);
   if(_viewerPlate){scene.remove(_viewerPlate);_viewerPlate.geometry.dispose();}
-  _viewerPlate=dark?new THREE.GridHelper(250,25,0x4a4a58,0x26262e):new THREE.GridHelper(250,25,0xb8b0cc,0xdcd7e8);
+  _viewerPlate=o?new THREE.GridHelper(250,25,0x4a4a58,0x26262e):new THREE.GridHelper(250,25,0xb8b0cc,0xdcd7e8);
   _viewerPlate.material.transparent=true;_viewerPlate.material.opacity=.55;scene.add(_viewerPlate);
+  if(window._heroTheme) window._heroTheme(o);
 }
 function syncThemeUI(){
-  const dark=isDark();
-  document.querySelectorAll('.tt-label').forEach(el=>el.textContent=dark?'สว่าง':'มืด');
-  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',dark?'#09080d':'#ffffff');
+  const o=isOrange();
+  document.querySelectorAll('.tt-label').forEach(el=>el.textContent=o?'ม่วง':'ส้ม');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',o?'#0d0d0f':'#ffffff');
 }
 function toggleTheme(){
-  const dark=!isDark();
-  if(dark) document.documentElement.setAttribute('data-theme','dark'); else document.documentElement.removeAttribute('data-theme');
-  try{localStorage.setItem('orca_theme',dark?'dark':'light');}catch(e){}
-  syncThemeUI(); applyViewerTheme();
+  const o=!isOrange();
+  if(o) document.documentElement.setAttribute('data-theme','orange'); else document.documentElement.removeAttribute('data-theme');
+  try{localStorage.setItem('orca_theme',o?'orange':'purple');}catch(e){}
+  syncThemeUI(); applyViewerTheme(); if(window._heroTheme) window._heroTheme(o);
   document.getElementById('user-menu')?.classList.remove('on');
 }
 syncThemeUI();

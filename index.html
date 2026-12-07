@@ -28,10 +28,11 @@
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script>try{if(localStorage.getItem('orca_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=a1ecdb48">
+<script>try{if(localStorage.getItem('orca_theme')==='orange')document.documentElement.setAttribute('data-theme','orange')}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=99c8cec9">
+<link rel="stylesheet" href="css/theme-orange.css?v=99c8cec9">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=a1ecdb48"></script>
+<script defer src="js/app.js?v=99c8cec9"></script>
 <script type="application/ld+json">
 [
  {
@@ -102,15 +103,15 @@
 <!-- ===== TOP NAV (landing only) ===== -->
 <nav class="nav" id="app-nav">
   <div class="nav-left">
-    <a class="nav-logo brand" href="/" onclick="event.preventDefault();gotoLanding()" aria-label="Orca Lab × Print3DHub หน้าแรก"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></a>
+    <a class="nav-logo brand" href="/" onclick="event.preventDefault();gotoLanding()" aria-label="Orca Lab × Print3DHub หน้าแรก"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></a>
   </div>
   <div class="nav-r" id="nav-r">
-    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span></button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid var(--border-light);color:var(--text);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:var(--orange);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)">สมัครใช้งาน</button>
   </div>
   <div class="nav-r" id="nav-user" style="display:none">
-    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span></button>
     <button class="btn btn-outline btn-sm" id="save-quote-btn-nav" onclick="saveQuote()" style="display:none">บันทึกใบเสนอราคา</button>
     <div class="user-avatar" id="user-avatar" onclick="toggleUserMenu()">U</div>
     <div class="user-menu" id="user-menu">
@@ -118,7 +119,7 @@
       <div class="umi" onclick="showApp('orders',null)">ประวัติคำสั่งซื้อ</div>
       <div class="umi" onclick="showApp('quotes',null)">ใบเสนอราคา</div>
       <div class="umi" id="admin-menu-item" onclick="showAdmin()" style="display:none">⚙️ Admin Panel</div>
-      <div class="umi" onclick="toggleTheme()">🌓 สลับธีมสว่าง/มืด</div>
+      <div class="umi" onclick="toggleTheme()">🎨 สลับธีมสี ม่วง/ส้ม</div>
       <div class="umi red" onclick="logout()">ออกจากระบบ</div>
     </div>
   </div>
@@ -130,7 +131,7 @@
   <div class="hero">
     <canvas id="hero-3d" aria-hidden="true"></canvas>
     <div class="hero-copy">
-      <div class="hero-collab"><img src="assets/orca-logo-purple.png" alt=""><b>Orca Lab</b> × Print3DHub</div>
+      <div class="hero-collab"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><b>Orca Lab</b> × Print3DHub</div>
       <h1>รับพิมพ์ 3D ออนไลน์<br><span>ง่าย เร็ว แม่นยำ</span></h1>
       <p>อัปโหลดไฟล์ ประเมินราคาทันที สั่งพิมพ์ได้เลย รองรับ FDM และ SLA Resin</p>
       <div class="hero-btns">
@@ -225,7 +226,7 @@
 <div id="pg-login" class="pg">
   <div class="auth-wrap">
     <div class="auth-card" style="text-align:center">
-      <div class="auth-brand"><img src="assets/orca-logo-purple.png" alt="Orca Lab"><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></div>
+      <div class="auth-brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt="Orca Lab"><img class="logo-orange" src="assets/orca-logo-orange.png" alt="Orca Lab"><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></div>
       <div class="auth-subtitle" id="auth-reason" style="margin-bottom:2rem">เข้าสู่ระบบเพื่อใช้งาน</div>
 
       <!-- Google Sign-In Button -->
@@ -268,7 +269,7 @@
 
         <!-- Logo header -->
         <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer" title="กลับหน้าหลัก">
-          <span class="brand"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
+          <span class="brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
         </div>
 
         <!-- Nav items -->
@@ -293,7 +294,7 @@
 
         <!-- User block at bottom — fixed bottom-left like Chalawan3D -->
         <div class="sidebar-bottom" id="sidebar-bottom-el" style="display:none">
-          <div class="sidebar-theme"><span>ธีม</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tt-label">มืด</span></button></div>
+          <div class="sidebar-theme"><span>ธีมสี</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span><span class="tt-label">ส้ม</span></button></div>
           <div class="sidebar-user-block">
             <div class="sidebar-avatar" id="sidebar-avatar">G</div>
             <div class="sidebar-user-info">
@@ -531,7 +532,7 @@
   <div class="app-body">
     <div class="sidebar"><div class="sidebar-inner">
       <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer">
-        <span class="brand"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
+        <span class="brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
       </div>
       <div class="sidebar-nav">
         <div class="snav-item" id="snav-print-orders" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
@@ -540,7 +541,7 @@
         <div class="snav-item" id="admin-sidebar-item2" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-orders" style="display:none">
-          <div class="sidebar-theme"><span>ธีม</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tt-label">มืด</span></button></div>
+          <div class="sidebar-theme"><span>ธีมสี</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span><span class="tt-label">ส้ม</span></button></div>
         <div class="sidebar-user-block">
           <div class="sidebar-avatar" id="sidebar-avatar-orders">G</div>
           <div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-name-orders">Guest</div><div class="sidebar-user-role">ผู้ใช้งาน</div></div>
@@ -570,7 +571,7 @@
   <div class="app-body">
     <div class="sidebar"><div class="sidebar-inner">
       <div class="sidebar-logo" onclick="gotoLanding()" style="cursor:pointer">
-        <span class="brand"><img src="assets/orca-logo-purple.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
+        <span class="brand"><img class="logo-purple" src="assets/orca-logo-purple.png" alt=""><img class="logo-orange" src="assets/orca-logo-orange.png" alt=""><span class="brand-name"><b>Orca Lab</b><small><i>×</i>Print3DHub</small></span></span>
       </div>
       <div class="sidebar-nav">
         <div class="snav-item" id="snav-print-quotes" onclick="showApp('print',null)"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>คำนวณราคา / สั่งพิมพ์</div>
@@ -579,7 +580,7 @@
         <div class="snav-item" id="admin-sidebar-item3" onclick="showAdmin()" style="display:none"><svg class="snav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>จัดการร้าน (Admin)</div>
       </div>
       <div class="sidebar-bottom" id="sidebar-bottom-quotes" style="display:none">
-          <div class="sidebar-theme"><span>ธีม</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่าง/มืด"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tt-label">มืด</span></button></div>
+          <div class="sidebar-theme"><span>ธีมสี</span><button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span><span class="tt-label">ส้ม</span></button></div>
         <div class="sidebar-user-block">
           <div class="sidebar-avatar" id="sidebar-avatar-quotes">G</div>
           <div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-name-quotes">Guest</div><div class="sidebar-user-role">ผู้ใช้งาน</div></div>
