@@ -376,12 +376,12 @@ function showAdmin(){
 }
 async function debugFetchOrders(){
   const el=document.getElementById('adm-orders-table');
-  el.innerHTML='<div style="padding:12px;font-family:var(--mono);font-size:11px;color:var(--muted)">กำลัง fetch /orders ...</div>';
+  el.innerHTML='<div style="padding:12px;font-family:var(--mono);font-size:12px;color:var(--muted)">กำลัง fetch /orders ...</div>';
   try{
     const data=await apiCall('GET','/orders');
-    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:11px;color:var(--green);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto">✅ response (${Array.isArray(data)?data.length+' items':'not array'}):\n${esc(JSON.stringify(data,null,2).slice(0,3000))}</div>`;
+    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--green);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto">✅ response (${Array.isArray(data)?data.length+' items':'not array'}):\n${esc(JSON.stringify(data,null,2).slice(0,3000))}</div>`;
   }catch(e){
-    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:11px;color:var(--red);white-space:pre-wrap">❌ Error: ${esc(e.message)}</div>`;
+    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--red);white-space:pre-wrap">❌ Error: ${esc(e.message)}</div>`;
   }
 }
 
@@ -965,7 +965,7 @@ async function renderOrders(){
           <div style="font-size:12px;font-weight:${idx===si?'700':'400'};color:${idx<=si?'var(--text)':'var(--muted)'}">
             ${STATUS_LABEL[s]}
           </div>
-          ${o.timestamps?.[s]?`<div style="font-size:11px;color:var(--muted)">${esc(o.timestamps[s])}</div>`:''}
+          ${o.timestamps?.[s]?`<div style="font-size:12px;color:var(--muted)">${esc(o.timestamps[s])}</div>`:''}
         </div>
       </div>`).join('');
     // per-file details
@@ -985,11 +985,11 @@ async function renderOrders(){
       `<div style="font-size:13px;color:var(--muted)">ไฟล์: ${esc(o.file||'—')} | วัสดุ: ${esc(o.tech||'—')}/${esc(o.mat||'—')} | ขนาด: ${esc(o.size||'—')}</div>`;
     return `
     <tr style="cursor:pointer" onclick="toggleUserOrderDetail('uod-${i}')">
-      <td style="font-family:var(--mono);font-size:11px">${esc(o.id)}</td>
+      <td style="font-family:var(--mono);font-size:12px">${esc(o.id)}</td>
       <td>${esc(o.date)}</td>
       <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.file||'—')}</td>
       <td>${esc(o.tech||'—')}/${esc(o.mat||'—')}</td>
-      <td style="font-family:var(--mono);font-size:11px">${esc(o.size||'—')}</td>
+      <td style="font-family:var(--mono);font-size:12px">${esc(o.size||'—')}</td>
       <td style="color:var(--orange);font-weight:600">฿${esc(o.price)}</td>
       <td><span class="badge ${STATUS_STEPS[si]||'pending'}">${STATUS_LABEL[STATUS_STEPS[si]]||'รอดำเนินการ'}</span></td>
     </tr>
@@ -1008,7 +1008,7 @@ async function renderOrders(){
                 <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--green)">
                   <div style="font-size:12px;color:var(--muted);margin-bottom:4px">🚚 เลขพัสดุ</div>
                   <div style="font-size:16px;font-weight:700;font-family:var(--mono);color:var(--green);letter-spacing:1px">${esc(o.trackingNumber)}</div>
-                  <div style="font-size:11px;color:var(--muted);margin-top:4px">นำเลขนี้ไปตรวจสอบสถานะพัสดุได้เลยครับ</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px">นำเลขนี้ไปตรวจสอบสถานะพัสดุได้เลยครับ</div>
                 </div>
               `:''}
             </div>
@@ -1049,11 +1049,11 @@ async function renderQuotes(){
   }
   if(!quotes.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3">📋</div><div>ยังไม่มีใบเสนอราคา</div></div>';return;}
   el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ไฟล์</th><th>วัสดุ</th><th>ขนาด</th><th>จำนวน</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${quotes.map(q=>`<tr>
-    <td style="font-family:var(--mono);font-size:11px">${esc(q.id)}</td>
+    <td style="font-family:var(--mono);font-size:12px">${esc(q.id)}</td>
     <td>${esc(q.date)}</td>
     <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.file||'—')}</td>
     <td>${esc(q.tech||'—')}/${esc(q.mat||'—')}</td>
-    <td style="font-family:var(--mono);font-size:11px">${esc(q.size||'—')}</td>
+    <td style="font-family:var(--mono);font-size:12px">${esc(q.size||'—')}</td>
     <td>${esc(q.qty||1)}</td>
     <td style="color:var(--orange);font-weight:600">฿${esc(q.price)}</td>
     <td><span class="badge ${q.status==='confirmed'?'confirmed':'draft'}">${q.status==='confirmed'?'ยืนยันแล้ว':'แบบร่าง'}</span></td>
@@ -1063,12 +1063,12 @@ function showOrderDetail(id){const o=orders.find(x=>x.id===id);if(!o)return;docu
 
 /* ============ ADMIN ============ */
 function switchAdmin(sec,el){document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('on'));document.getElementById('adm-'+sec).classList.add('on');document.querySelectorAll('.admin-nav-item').forEach(i=>i.classList.remove('on'));el.classList.add('on');}
-function renderAdminDashboard(){document.getElementById('adm-total-orders').textContent=orders.length;document.getElementById('adm-pending').textContent=orders.filter(o=>o.statusIdx===0).length;document.getElementById('adm-revenue').textContent='฿'+orders.reduce((s,o)=>s+(Number(o.price)||0),0).toLocaleString();document.getElementById('adm-coupons-used').textContent=coupons.reduce((s,c)=>s+(c.used||0),0);const el=document.getElementById('adm-recent-orders');if(!orders.length){el.innerHTML='<p style="color:var(--muted);padding:1rem">ยังไม่มีออเดอร์</p>';return;}el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${orders.slice(0,5).map(o=>`<tr><td style="font-family:var(--mono);font-size:11px">${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.name)}</td><td style="color:var(--orange);font-weight:600">฿${esc(o.price)}</td><td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span></td></tr>`).join('')}</tbody></table>`;}
+function renderAdminDashboard(){document.getElementById('adm-total-orders').textContent=orders.length;document.getElementById('adm-pending').textContent=orders.filter(o=>o.statusIdx===0).length;document.getElementById('adm-revenue').textContent='฿'+orders.reduce((s,o)=>s+(Number(o.price)||0),0).toLocaleString();document.getElementById('adm-coupons-used').textContent=coupons.reduce((s,c)=>s+(c.used||0),0);const el=document.getElementById('adm-recent-orders');if(!orders.length){el.innerHTML='<p style="color:var(--muted);padding:1rem">ยังไม่มีออเดอร์</p>';return;}el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${orders.slice(0,5).map(o=>`<tr><td style="font-family:var(--mono);font-size:12px">${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.name)}</td><td style="color:var(--orange);font-weight:600">฿${esc(o.price)}</td><td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span></td></tr>`).join('')}</tbody></table>`;}
 // แสดงผลตรวจราคาจาก server: ✓ ตรง / ⚠ ไม่ตรง / ? ตรวจไม่ได้ (order เก่า)
 function priceFlag(o,long){
-  if(o.priceVerified===true) return long?' <span style="color:var(--green);font-size:12px">✓ ราคาตรวจสอบแล้ว</span>':' <span title="ราคาตรวจสอบแล้ว" style="color:var(--green);font-size:11px">✓</span>';
+  if(o.priceVerified===true) return long?' <span style="color:var(--green);font-size:12px">✓ ราคาตรวจสอบแล้ว</span>':' <span title="ราคาตรวจสอบแล้ว" style="color:var(--green);font-size:12px">✓</span>';
   if(o.expectedPrice!=null) return ` <span title="ระบบคำนวณได้ ฿${esc(o.expectedPrice)}" style="color:var(--red);font-size:${long?12:11}px;font-weight:700">⚠ ${long?'ราคาไม่ตรง — ระบบคำนวณได้ ':''}฿${esc(o.expectedPrice)}</span>`;
-  if(o.priceVerified===false) return ` <span title="ตรวจราคาอัตโนมัติไม่ได้ กรุณาเช็คเอง" style="color:#fbbf24;font-size:11px">?</span>`;
+  if(o.priceVerified===false) return ` <span title="ตรวจราคาอัตโนมัติไม่ได้ กรุณาเช็คเอง" style="color:#fbbf24;font-size:12px">?</span>`;
   return '';
 }
 function renderAdminOrders(){
@@ -1087,21 +1087,21 @@ function renderAdminOrders(){
       date: o.date||new Date(o.createdAt).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+new Date(o.createdAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
       statusIdx: Math.max(0,STATUS_STEPS.indexOf(o.status))
     }));
-    const dbg=`<div style="font-size:11px;color:var(--muted);margin-bottom:8px;padding:6px 10px;background:var(--surface);border-radius:6px;font-family:var(--mono)">📊 ออเดอร์ทั้งหมด: ${adminOrders.length} รายการ</div>`;
+    const dbg=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px;padding:6px 10px;background:var(--surface);border-radius:6px;font-family:var(--mono)">📊 ออเดอร์ทั้งหมด: ${adminOrders.length} รายการ</div>`;
     if(!adminOrders.length){el.innerHTML=dbg+'<div class="empty-state">📦 ยังไม่มีออเดอร์</div>';return;}
     el.innerHTML=dbg+`<table class="hist-table"><thead><tr>
       <th>เลขที่</th><th>ลูกค้า</th><th>ไฟล์/งาน</th><th>ราคา</th><th>สถานะ</th><th>อัปเดต</th>
     </tr></thead><tbody>${adminOrders.map((o,i)=>`
       <tr style="cursor:pointer" onclick="toggleOrderDetail('od-${i}')">
-        <td style="font-family:var(--mono);font-size:11px">${esc(o.id||o.orderId)}</td>
+        <td style="font-family:var(--mono);font-size:12px">${esc(o.id||o.orderId)}</td>
         <td>
           <div style="font-weight:600">${esc(o.name)}</div>
-          <div style="font-size:11px;color:var(--muted)">${esc(o.phone)}</div>
-          <div style="font-size:11px;color:var(--muted)">${esc((o.userId?.email)||o.email||'')}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc(o.phone)}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc((o.userId?.email)||o.email||'')}</div>
         </td>
         <td style="font-size:12px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.files||o.file||'—')}</td>
         <td style="color:var(--orange);font-weight:600">฿${esc(o.price)}${priceFlag(o)}</td>
-        <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:11px;color:#22c55e">🧾</span>':o.status==='pending'?'<span style="margin-left:6px;font-size:11px;color:var(--muted)">⏳</span>':''}</td>
+        <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:12px;color:#22c55e">🧾</span>':o.status==='pending'?'<span style="margin-left:6px;font-size:12px;color:var(--muted)">⏳</span>':''}</td>
         <td>${o.statusIdx<STATUS_STEPS.length-1
           ?`<button class="order-action-btn" onclick="event.stopPropagation();advanceAdminOrder('${esc(o._id)}',${o.statusIdx},this)">→ ${STATUS_LABEL[STATUS_STEPS[o.statusIdx+1]]}</button>`
           :'<span style="color:var(--green);font-size:12px">เสร็จสิ้น</span>'}
@@ -1129,19 +1129,19 @@ function renderAdminOrders(){
                         <div>ขนาด: <span style="color:var(--text)">${esc(f.size)}</span></div>
                         <div>ราคา: <span style="color:var(--orange);font-weight:600">฿${esc(f.price)}</span></div>
                       </div>
-                      ${safeUrl(f.url)?`<a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}" style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;margin-top:6px">⬇ ดาวน์โหลด</a>`:'<div style="font-size:11px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด</div>'}
+                      ${safeUrl(f.url)?`<a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}" style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;margin-top:6px">⬇ ดาวน์โหลด</a>`:'<div style="font-size:12px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด</div>'}
                     </div>
                   `).join('')}
                 `:`
                   ${(o.fileUrls||[]).filter(f=>f&&safeUrl(f.url)).map(f=>`
                     <div style="margin-top:4px">
                       <a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}"
-                        style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none">
+                        style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none">
                         ⬇ ${esc(f.name)}
                       </a>
                     </div>
                   `).join('')}
-                  ${!(o.fileUrls||[]).filter(f=>f&&f.url).length?`<div style="font-size:11px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด (order เก่า)</div>`:''}
+                  ${!(o.fileUrls||[]).filter(f=>f&&f.url).length?`<div style="font-size:12px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด (order เก่า)</div>`:''}
                 `}
                 <div>เทคโนโลยี: <span style="color:var(--text)">${esc(o.tech||'—')}</span></div>
                 <div>วัสดุ/สี: <span style="color:var(--text)">${esc(o.material||o.mat||'—')} / ${esc(o.color||'—')}</span></div>
@@ -1227,8 +1227,8 @@ async function renderTrash(){
   const fmt=d=>d?new Date(d).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ราคา</th><th>ลบเมื่อ</th><th></th></tr></thead><tbody>${trashOrders.map(o=>`
     <tr>
-      <td style="font-family:var(--mono);font-size:11px">${esc(o.orderId||o._id)}</td>
-      <td><div style="font-weight:600">${esc(o.name||o.userId?.name||'—')}</div><div style="font-size:11px;color:var(--muted)">${esc(o.files||'')}</div></td>
+      <td style="font-family:var(--mono);font-size:12px">${esc(o.orderId||o._id)}</td>
+      <td><div style="font-weight:600">${esc(o.name||o.userId?.name||'—')}</div><div style="font-size:12px;color:var(--muted)">${esc(o.files||'')}</div></td>
       <td style="color:var(--orange);font-weight:600">฿${esc(o.price)}</td>
       <td style="font-size:12px;color:var(--muted)">${fmt(o.deletedAt)}</td>
       <td style="white-space:nowrap;text-align:right">
@@ -1304,7 +1304,7 @@ function renderColorMasterList(){
       <div style="display:flex;align-items:center;gap:10px">
         <div style="width:22px;height:22px;border-radius:50%;background:${hex};border:1px solid rgba(255,255,255,.2);flex-shrink:0"></div>
         <span style="font-size:13px;font-weight:500">${esc(c.name)}</span>
-        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${hex}</span>
+        <span style="font-size:12px;color:var(--muted);font-family:var(--mono)">${hex}</span>
       </div>
       <button onclick="deleteColor('${hex}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px" title="ลบ">✕</button>
     </div>
@@ -1323,10 +1323,10 @@ function renderColorMatrix(){
     if(!adminSettings.colorMatrix[mat]) adminSettings.colorMatrix[mat]={};
     allColors.forEach(([hex])=>{if(adminSettings.colorMatrix[mat][hex]===undefined) adminSettings.colorMatrix[mat][hex]=true;});
   });
-  const thSt='padding:8px 10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--border);text-align:center';
+  const thSt='padding:8px 10px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--border);text-align:center';
   const matTh=allMats.map(mat=>{
     const fdm=fdmMats.includes(mat);
-    return `<th style="${thSt}"><div style="color:var(--text);font-size:12px">${mat}</div><div style="font-size:9px;color:${fdm?'#34d399':'#60a5fa'};margin-top:2px">${fdm?'FDM':'SLA'}</div></th>`;
+    return `<th style="${thSt}"><div style="color:var(--text);font-size:12px">${mat}</div><div style="font-size:11px;color:${fdm?'#34d399':'#60a5fa'};margin-top:2px">${fdm?'FDM':'SLA'}</div></th>`;
   }).join('');
   const rows=allColors.map(([hex,c])=>`
     <tr>
@@ -1993,7 +1993,7 @@ function renderModelsList(){
         <div class="mp-thumb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/></svg></div>
         <div class="mp-info">
           <div class="mp-name" title="${esc(m.name)}">${esc(m.name)}</div>
-          <div class="mp-size">${m.id===activeModelId?`${S.x.toFixed(1)} × ${S.y.toFixed(1)} × ${S.z.toFixed(1)} mm`:m.size||'—'}</div>
+          <div class="mp-size">${esc(String(m.id===activeModelId?`${S.x.toFixed(1)} × ${S.y.toFixed(1)} × ${S.z.toFixed(1)} mm`:m.size||'—').replace(/ × /g,'×').replace(/ ?mm$/,''))} <small style="opacity:.7">มม.</small></div>
           <div class="mp-cfg">${(m.settings?.matName||S.matName)} ${(m.settings?.color||S.color)} ${(m.settings?.infill||S.infill)}% ${(m.settings?.layerVal||S.layerVal)}mm</div>
         </div>
         <button class="mp-del" onclick="event.stopPropagation();removeModel('${m.id}')">✕</button>
