@@ -121,6 +121,9 @@ async function handleGoogleLogin(response){
     setupUserNav();
     showPage('pg-app'); showApp('print',null); showSidebarBottom();
     fetchUserData();
+    uploadPendingModels();
+    const after=window._afterLogin; window._afterLogin=null;
+    if(typeof after==='function') setTimeout(after,50);
   }catch(e){
     document.getElementById('auth-loading').style.display='none';
     document.getElementById('auth-error').style.display='block';
@@ -128,8 +131,40 @@ async function handleGoogleLogin(response){
   }
 }
 
+/* ===== Guest mode: ดูราคาได้โดยไม่ต้อง login — ขอ login ตอนสั่งพิมพ์/บันทึก/ดูประวัติ ===== */
+function requireLogin(reason, after){
+  window._afterLogin=after||null;
+  window._loginFromApp=document.getElementById('pg-app').classList.contains('on');
+  gotoLogin();
+  const r=document.getElementById('auth-reason'); if(r) r.textContent=reason||'เข้าสู่ระบบเพื่อใช้งาน';
+  const back=document.getElementById('auth-back'); if(back) back.style.display=window._loginFromApp?'block':'none';
+}
+function backFromLogin(){
+  window._afterLogin=null;
+  showPage('pg-app'); showApp('print',null);
+}
+function accountTap(){
+  if(!currentUser){ requireLogin('เข้าสู่ระบบเพื่อดูบัญชีและประวัติคำสั่งซื้อ'); return; }
+  document.getElementById('user-menu').classList.toggle('on');
+}
+function startApp(){ showPage('pg-app'); showApp('print',null); showSidebarBottom(); }
+function uploadPendingModels(){
+  (typeof models!=='undefined'?models:[]).filter(m=>m.pendingUpload&&!m.fileUrl).forEach(m=>{m.pendingUpload=false;m.uploading=true;uploadFileToCloud(m);});
+  if(typeof renderModelsList==='function') renderModelsList();
+}
+// รอไฟล์อัปโหลดเสร็จก่อนบันทึกออเดอร์ (สูงสุด 90 วินาที)
+async function waitForUploads(statusEl){
+  const t0=Date.now();
+  while(models.some(m=>m.uploading)&&Date.now()-t0<90000){
+    if(statusEl) statusEl.textContent='⏳ กำลังอัปโหลดไฟล์โมเดล รอสักครู่...';
+    await new Promise(r=>setTimeout(r,500));
+  }
+}
+
 function gotoLogin(){
   // reset สถานะหน้า login ทุกครั้ง
+  const r=document.getElementById('auth-reason'); if(r) r.textContent='เข้าสู่ระบบเพื่อใช้งาน';
+  const back=document.getElementById('auth-back'); if(back) back.style.display='none';
   document.getElementById('auth-loading').style.display='none';
   document.getElementById('auth-error').style.display='none';
   document.getElementById('auth-error').textContent='';
@@ -141,6 +176,7 @@ function logout(){
   localStorage.removeItem('p3d_token');
   localStorage.removeItem('p3d_lastpage');
   if(window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+  setTimeout(setupUserNav,0);
   document.getElementById('user-menu').classList.remove('on');
   document.getElementById('nav-r').style.display='flex';
   document.getElementById('nav-user').style.display='none';
@@ -153,11 +189,21 @@ function logout(){
 }
 
 function setupUserNav(){
+  const asi0=document.getElementById('admin-sidebar-item');
+  document.querySelectorAll('.sidebar-logout-btn').forEach(b=>{
+    b.textContent=currentUser?'ออกจากระบบ':'เข้าสู่ระบบ';
+    b.onclick=currentUser?logout:()=>requireLogin('เข้าสู่ระบบด้วย Google');
+  });
   if(!currentUser){
     document.getElementById('nav-r').style.display='flex';
     document.getElementById('nav-user').style.display='none';
+    const sbn=document.getElementById('sidebar-name'); if(sbn) sbn.textContent='ผู้เยี่ยมชม';
+    const sbr=document.getElementById('sidebar-role'); if(sbr) sbr.textContent='ยังไม่ได้เข้าสู่ระบบ';
+    const sba=document.getElementById('sidebar-avatar'); if(sba) sba.textContent='?';
+    if(asi0) asi0.style.display='none';
     return;
   }
+  const sbr=document.getElementById('sidebar-role'); if(sbr) sbr.textContent=currentUser.role==='admin'?'ผู้ดูแลร้าน':'ผู้ใช้งาน';
   document.getElementById('nav-r').style.display='none';
   document.getElementById('nav-user').style.display='flex';
   const av = document.getElementById('user-avatar');
@@ -304,6 +350,10 @@ function updateMobileNav(section){
   if(map[section]!==undefined) items[map[section]]?.classList.add('on');
 }
 function showApp(section,el){
+  if(!currentUser && (section==='orders'||section==='quotes')){
+    requireLogin(section==='orders'?'เข้าสู่ระบบเพื่อดูประวัติคำสั่งซื้อ':'เข้าสู่ระบบเพื่อดูใบเสนอราคา',()=>showApp(section,null));
+    return;
+  }
   localStorage.setItem('p3d_lastpage', section);
   showPage('pg-app');
   document.querySelectorAll('.app-section').forEach(s=>s.style.display='none');
@@ -352,9 +402,12 @@ function initViewer(){
   renderer.setClearColor(0x0a0a0c,1);
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(45,1,.01,10000);
-  scene.add(new THREE.AmbientLight(0xffffff,.6));
-  const d1=new THREE.DirectionalLight(0xffffff,.7);d1.position.set(2,3,2);scene.add(d1);
-  const d2=new THREE.DirectionalLight(0xffffff,.2);d2.position.set(-2,-1,-2);scene.add(d2);
+  // แสง: ฟ้า/พื้น + ไฟส่องตามกล้อง (หมุนไปมุมไหนก็สว่าง เห็นรายละเอียด) + ไฟขอบด้านหลัง
+  scene.add(new THREE.HemisphereLight(0xffffff,0x30303a,.55));
+  const key=new THREE.DirectionalLight(0xffffff,.75);key.position.set(.6,1,.8);camera.add(key);scene.add(camera);
+  const rim=new THREE.DirectionalLight(0xffeedd,.3);rim.position.set(-3,2,-4);scene.add(rim);
+  // ฐานพิมพ์ 250×250 mm ช่องละ 10 mm — ช่วยกะขนาดชิ้นงาน
+  const plate=new THREE.GridHelper(250,25,0x4a4a58,0x26262e);plate.material.transparent=true;plate.material.opacity=.55;scene.add(plate);
   // Hide spinner on init — only show when actually loading
   document.getElementById('viewer-loading').style.display='none';
   resizeV();animateV();
@@ -392,6 +445,7 @@ function loadModel(buf,fname){
     try{
       // buf เป็น STL เสมอ (STEP ถูกแปลงเป็น STL แล้ว) — เดิมไฟล์ที่ไม่ใช่ .stl จะได้กล่องปลอม 72×50×99
       let geo=parseSTL(buf);
+      geo.computeVertexNormals(); // คำนวณทิศผิวเอง — STL บางไฟล์เก็บ normal เป็น 0 ทำให้โมเดลดำทั้งชิ้น
       geo.computeBoundingBox();const bb=geo.boundingBox;
       geo.translate(-(bb.max.x+bb.min.x)/2,-(bb.max.y+bb.min.y)/2,-(bb.max.z+bb.min.z)/2);
       if(meshObj)scene.remove(meshObj);
@@ -550,7 +604,7 @@ function recalc(){
     document.getElementById('p-hrs').textContent=sliceResult.print_time_str;
     document.getElementById('p-weight').textContent=g.toFixed(1)+' (g)';
     document.getElementById('total-price-sp').textContent=perPiece;
-    document.getElementById('bb-time').textContent='Print Time: '+sliceResult.print_time_str;
+    document.getElementById('bb-time').textContent='เวลาพิมพ์: '+sliceResult.print_time_str;
   } else {
     document.getElementById('print-result-wrap').style.display='none';
   }
@@ -671,6 +725,7 @@ function openOrderModal(){
     alert(`⚠ ยังมี ${notSliced.length} โมเดลที่ยังไม่ได้ประเมินราคา:\n${notSliced.map(m=>'• '+m.name).join('\n')}\n\nกรุณาเลือกแต่ละโมเดลแล้วกด Estimated ก่อน`);
     return;
   }
+  if(!currentUser){ requireLogin('เข้าสู่ระบบด้วย Google เพื่อสั่งพิมพ์ — โมเดลและราคาที่คำนวณไว้ยังอยู่ครบ', openOrderModal); return; }
   document.getElementById('order-modal').classList.add('on');
   document.getElementById('order-modal-body').style.display='block';
   document.getElementById('order-success').style.display='none';
@@ -827,7 +882,10 @@ async function submitSlip(){
     }
     const data=await res.json();
     if(!res.ok) throw new Error(data.error||'Upload failed');
-    // 2. บันทึก order พร้อม slipUrl
+    // 2. รอไฟล์โมเดลอัปโหลดเสร็จ แล้วบันทึก order พร้อม slipUrl
+    await waitForUploads(status);
+    window._pendingOrderData.fileUrls=models.map(m=>({name:m.name,url:m.fileUrl||null}));
+    (window._pendingOrderData.perFileDetails||[]).forEach((f,i)=>{ if(models[i]) f.url=models[i].fileUrl||null; });
     const orderData={...window._pendingOrderData, slipUrl:data.url, slipUploadedAt:new Date().toISOString()};
     await apiCall('POST','/orders',orderData);
     orders.unshift({id:orderData.orderId,date:new Date().toLocaleDateString('th-TH'),...orderData,statusIdx:0});
@@ -844,7 +902,8 @@ async function submitSlip(){
 }
 
 async function saveQuote(){
-  if(!models.some(m=>m.sliceResult)){alert('กรุณากด Estimated เพื่อประเมินราคาก่อน');return;}
+  if(!models.some(m=>m.sliceResult)){alert('กรุณากด “คำนวณราคา” ก่อน');return;}
+  if(!currentUser){ requireLogin('เข้าสู่ระบบเพื่อบันทึกใบเสนอราคา', saveQuote); return; }
   const fileList=models.length>1?models.map(m=>m.name).join(', '):(currentFile?.name||'—');
   const totalQty=models.reduce((s,m)=>s+m.qty,0)||S.qty;
   const q={quoteId:'QUO-'+Date.now(),files:fileList,tech:S.tech==='fdm'?'FDM':'SLA',material:S.matName,size:S.x.toFixed(0)+'×'+S.y.toFixed(0)+'×'+S.z.toFixed(0),qty:totalQty,price:getTotalPrice(),status:'draft'};
@@ -1429,8 +1488,8 @@ async function doEstimate(){
   if(S.x<=0||S.y<=0||S.z<=0){showSliceStatus('⚠ กรุณาอัปโหลดไฟล์ก่อน','error');return;}
 
   isSlicing=true; // lock
-  showSliceStatus('กำลัง slice โมเดล... อาจใช้เวลา 1-2 นาที','loading');
-  document.getElementById('bb-time').textContent='กำลัง slice โมเดล...';
+  showSliceStatus('กำลังคำนวณราคา... อาจใช้เวลา 1-2 นาที','loading');
+  document.getElementById('bb-time').textContent='กำลังคำนวณราคา... อาจใช้เวลา 1-2 นาที';
 
   // ส่ง STL ที่ scale แล้วจาก geometry จริง แทนที่จะส่ง scale parameter
   const scaledBlob = exportScaledSTLBlob();
@@ -1515,10 +1574,10 @@ function showSliceStatus(msg,type){
   const bbTime=document.getElementById('bb-time');
   const plain=msg.replace(/<[^>]+>/g,'');
   if(type==='loading'){
-    if(bbTime) bbTime.textContent='กำลัง slice โมเดล...';
+    if(bbTime) bbTime.textContent='กำลังคำนวณราคา... อาจใช้เวลา 1-2 นาที';
     updateEstimateBtn();
   } else if(type==='success'){
-    if(bbTime) bbTime.textContent='Print Time: '+(sliceResult?sliceResult.print_time_str:'');
+    if(bbTime) bbTime.textContent='เวลาพิมพ์: '+(sliceResult?sliceResult.print_time_str:'');
     updateEstimateBtn();
   } else if(type==='error'){
     if(bbTime) bbTime.textContent=plain.slice(0,80);
@@ -1572,13 +1631,8 @@ window.addEventListener('load',()=>{
   document.getElementById('tech-fdm').classList.toggle('disabled',!adminSettings.fdmEnabled);
   document.getElementById('tech-sla').classList.toggle('disabled',!adminSettings.slaEnabled);
 
-  document.getElementById('hero-start-btn').addEventListener('click',()=>{
-    if(currentUser){
-      showPage('pg-app');showApp('print',null);showSidebarBottom();
-    } else {
-      gotoLogin();
-    }
-  });
+  document.getElementById('hero-start-btn').addEventListener('click',startApp);
+  setupUserNav();
 
   // restore session ถ้ามี token เก่า
   initAuth();
@@ -1626,7 +1680,7 @@ function addModels(files){
           window._allSTLBuffers[id]=stl;
           m.converting=false;
           if(!activeModelId||activeModelId===id) setActiveModel(id); else { renderModelsList(); hideViewerStatus(); }
-          showSliceStatus('แปลงไฟล์ STEP สำเร็จ — กดปุ่ม Estimated เพื่อคำนวณราคา','info');
+          showSliceStatus('แปลงไฟล์ STEP สำเร็จ — กด “คำนวณราคา”','info');
         }).catch(err=>{
           console.error('[STEP]',err);
           m.converting=false; m.convertError=true; renderModelsList(); hideViewerStatus();
@@ -1650,11 +1704,12 @@ function addModels(files){
     };
     r.readAsArrayBuffer(f);
   });
-  showSliceStatus('อัปโหลดสำเร็จ — กดปุ่ม Estimated เพื่อคำนวณราคา','info');
+  showSliceStatus('โหลดโมเดลแล้ว — เลือกวัสดุ/สี แล้วกด “คำนวณราคา”','info');
   unlockEstimateBtn();
 }
 
 async function uploadFileToCloud(m){
+  if(!authToken){ m.uploading=false; m.pendingUpload=true; renderModelsList(); return; } // อัปโหลดหลัง login
   try{
     const formData=new FormData();
     formData.append('file', m.file);
@@ -1816,23 +1871,26 @@ function setActiveModel(id){
 }
 
 function updateEstimateBtn(){
+  // แถบล่าง: ปุ่ม “คำนวณราคา” แสดงเฉพาะตอนโมเดลที่เลือกยังไม่คำนวณ — คำนวณแล้วให้ “สั่งพิมพ์” เป็นปุ่มหลัก
+  const am=models.find(x=>x.id===activeModelId), bbe=document.getElementById('bb-estimate-btn');
+  if(bbe){ bbe.style.display=(am&&am.sliceResult)?'none':''; bbe.disabled=isSlicing||!am; bbe.textContent=isSlicing?'กำลังคำนวณ...':'คำนวณราคา'; }
   const btn=document.getElementById('estimate-btn');
   const inner=document.getElementById('estimate-btn-inner');
   if(!btn||!inner) return;
   btn.classList.remove('done','slicing');
   if(isSlicing){
     btn.disabled=true; btn.classList.add('slicing');
-    inner.innerHTML='<div class="spinner" style="width:14px;height:14px;border-width:2px;flex-shrink:0;border-top-color:#aaa"></div> กำลัง slice...';
+    inner.innerHTML='<div class="spinner" style="width:14px;height:14px;border-width:2px;flex-shrink:0;border-top-color:#aaa"></div> กำลังคำนวณราคา...';
     return;
   }
   const m=models.find(m=>m.id===activeModelId);
   if(m&&m.sliceResult){
     btn.disabled=true; btn.classList.add('done');
     btn.title='ประเมินราคาแล้ว — แก้ไข settings เพื่อประเมินใหม่';
-    inner.innerHTML=`✓ ${m.sliceResult.weight_g.toFixed(1)}g / ${m.sliceResult.print_time_str}`;
+    inner.innerHTML=`✓ คำนวณแล้ว · ${m.sliceResult.weight_g.toFixed(1)} กรัม · ${m.sliceResult.print_time_str}`;
   } else {
     btn.disabled=false; btn.title='';
-    inner.innerHTML='Estimated';
+    inner.innerHTML='คำนวณราคา';
   }
 }
 
@@ -1928,7 +1986,7 @@ function renderModelsList(){
     const p=calcModelPrice(m);
     const badge=m.sliceResult
       ?`<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">฿${p}</span>`
-      :`<span class="mp-tag" style="background:rgba(136,136,160,.1);color:var(--muted)">ยังไม่ประเมิน</span>`;
+      :`<span class="mp-tag" style="background:rgba(136,136,160,.1);color:var(--muted)">ยังไม่คำนวณ</span>`;
     const dim=isSlicing&&!m.active;
     return `<div class="mp-card${m.active?' active':''}" onclick="${dim?'':`setActiveModel('${m.id}')`}" style="${dim?'opacity:.55;cursor:not-allowed':''}">
       <div class="mp-card-top">
@@ -1942,11 +2000,11 @@ function renderModelsList(){
       </div>
       <div class="mp-tags">
         <span class="mp-tag mp-tag-${(m.settings?.tech||S.tech)==='fdm'?'fdm':'sla'}">${(m.settings?.tech||S.tech).toUpperCase()}</span>
-        ${m.nonManifold?'<span class="mp-tag mp-tag-warn">⚠ Non-Manifold</span>':''}
+        ${m.nonManifold?'<span class="mp-tag mp-tag-warn" title="โมเดลอาจมีรูหรือผิวไม่ปิด">⚠ โมเดลอาจไม่สมบูรณ์</span>':''}
         ${m.converting?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⚙ กำลังแปลง STEP</span>':''}
         ${m.convertError?'<span class="mp-tag mp-tag-warn">⚠ เปิดไฟล์ไม่ได้</span>':''}
-        ${m.uploading?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⬆ uploading</span>':''}
-        ${m.fileUrl&&!m.uploading?'<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">☁ saved</span>':''}
+        ${m.uploading?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⬆ กำลังอัปโหลด</span>':''}
+        ${m.fileUrl&&!m.uploading?'<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">☁ บันทึกแล้ว</span>':''}
         ${badge}
         <div class="mp-qty" onclick="event.stopPropagation()">
           <button class="mp-qty-btn" onclick="changeQty('${m.id}',-1)">−</button>
@@ -1979,3 +2037,53 @@ if(mpAdd){
   }
 }
 
+
+
+/* ============ HERO 3D (หน้าแรก, จอใหญ่เท่านั้น): แจกันเกลียวกำลัง "พิมพ์" ทีละชั้น ============ */
+(function heroPrint(){
+  const cv=document.getElementById('hero-3d');
+  if(!cv||!window.THREE) return;
+  const mq=window.matchMedia('(min-width:1024px)'), rm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let r,sc,cam,mesh,nozzle,clip,raf=0,started=false,t0=0;
+  function build(){
+    r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    r.setPixelRatio(Math.min(devicePixelRatio,1.75)); r.localClippingEnabled=true;
+    sc=new THREE.Scene(); cam=new THREE.PerspectiveCamera(32,1,1,2000); cam.position.set(0,105,300); cam.lookAt(0,40,0);
+    sc.add(new THREE.HemisphereLight(0xfff1e6,0x1a0a05,.7));
+    const k=new THREE.DirectionalLight(0xffffff,.9);k.position.set(80,140,120);sc.add(k);
+    const rim=new THREE.DirectionalLight(0xff7a33,.6);rim.position.set(-120,60,-80);sc.add(rim);
+    // แจกันเกลียว 5 แฉก (แบบงาน spiral vase) — สร้าง geometry เอง
+    const H=110,SEG=160,LAY=110,pos=[],idx=[];
+    for(let j=0;j<=LAY;j++){const y=j/LAY*H,t=j/LAY;
+      const base=26+14*Math.sin(t*Math.PI*1.1)+6*t, amp=5+3*Math.sin(t*Math.PI);
+      for(let i=0;i<=SEG;i++){const th=i/SEG*Math.PI*2;
+        const rr=base+amp*Math.cos(5*th+t*4.2)+((j%2)?.35:0); // ร่องเลเยอร์บาง ๆ
+        pos.push(rr*Math.cos(th),y,rr*Math.sin(th));}}
+    for(let j=0;j<LAY;j++)for(let i=0;i<SEG;i++){const a=j*(SEG+1)+i,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+    clip=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+    mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xE8530A,roughness:.55,metalness:.05,side:THREE.DoubleSide,clippingPlanes:[clip]}));
+    sc.add(mesh);
+    const plate=new THREE.Mesh(new THREE.CylinderGeometry(78,78,3,64),new THREE.MeshStandardMaterial({color:0x22222a,roughness:.9}));plate.position.y=-1.6;sc.add(plate);
+    const grid=new THREE.PolarGridHelper(76,12,6,64,0x3a3a46,0x2c2c36);grid.position.y=.1;sc.add(grid);
+    nozzle=new THREE.Mesh(new THREE.ConeGeometry(5,12,24),new THREE.MeshStandardMaterial({color:0xd8d8e0,metalness:.6,roughness:.3}));nozzle.rotation.x=Math.PI;sc.add(nozzle);
+  }
+  function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(document.hidden||!document.getElementById('pg-landing').classList.contains('on')) return;
+    const t=((now-t0)/1000)%11, H=110;
+    const prog=Math.min(1,t/6.5);                     // พิมพ์ 6.5 วิ แล้วโชว์ชิ้นงาน
+    const h=prog<1?prog*H:H+5;
+    clip.constant=h;
+    const ang=now/1000*1.6;
+    nozzle.visible=prog<1; nozzle.position.set(Math.cos(ang*3)*30,h+7,Math.sin(ang*3)*30);
+    mesh.rotation.y=now/1000*.35;
+    r.render(sc,cam);
+  }
+  function start(){ if(started||!mq.matches||rm.matches) return; started=true; build(); size(); t0=performance.now(); raf=requestAnimationFrame(frame); }
+  function stop(){ cancelAnimationFrame(raf); }
+  window.addEventListener('resize',()=>{ if(started) size(); else start(); });
+  mq.addEventListener?.('change',()=>{ if(mq.matches) start(); });
+  try{ start(); }catch(e){ console.warn('[hero3d]',e); cv.style.display='none'; }
+})();
