@@ -824,3 +824,35 @@ button,input,select,textarea{font-family:var(--font)}
 .mp-size,.mp-cfg{font-size:11.5px;letter-spacing:-.1px}
 .mp-cfg{white-space:normal}
 .mp-size{text-overflow:clip}
+
+/* ===== ราคาเริ่มต้นบนหน้าแรก ===== */
+.hero-price{margin-top:1.4rem;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:4px;row-gap:2px}
+.hero-price .hp-lbl,.hero-price .hp-unit{font-size:13px;color:var(--muted)}
+.hero-price .hp-num{font-size:36px;font-weight:700;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+.hero-price .hp-num small{font-size:16px;font-weight:600;margin-right:2px}
+.hero-price .hp-ship{flex-basis:100%;font-size:12px;color:var(--muted);text-align:center}
+@media (min-width:1024px){.hero-price{justify-content:flex-start}.hero-price .hp-ship{text-align:left}}
+
+/* ===== หน้าแรกบนมือถือ (≤600px): กระชับ สมดุล ===== */
+@media (max-width:600px){
+  .hero-screen{min-height:auto}
+  .hero{padding:76px 20px 28px!important}
+  .hero-collab{font-size:12px;margin-bottom:12px}
+  .hero h1{font-size:33px;margin-bottom:.75rem}
+  .hero p{font-size:15px;margin-bottom:1.25rem}
+  .hero-btns{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;max-width:360px;margin:0 auto}
+  .hero-btn-main{width:100%;height:52px;padding:0 16px;font-size:16px;border-radius:12px}
+  .hero-btn-sec{width:100%;height:40px;padding:0;background:transparent!important;border:none!important;box-shadow:none!important;color:var(--text)!important;font-size:14px;font-weight:600;opacity:.8}
+  .hero-price{margin:1rem auto 0;padding:12px 16px;max-width:360px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+  .hero-price .hp-num{font-size:30px}
+  .hero-trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:360px;margin:12px auto 0;padding:0}
+  .hero-trust li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;font-size:12px;line-height:1.35;text-align:center}
+  .hero-trust li b{font-size:14px;margin:0}
+  .stats-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .stat-box{padding:14px 6px!important;border-right-width:1px;border-right-style:solid}
+  .stat-box:last-child{border-right:none}
+  .stat-num{font-size:15px!important;line-height:1.3}
+  .stat-lbl{font-size:11px}
+}
+.nav-r button{white-space:nowrap}
+@media (max-width:400px){#nav-r button:last-child{display:none}.nav-r{gap:6px}.brand-name b{font-size:16px}}
