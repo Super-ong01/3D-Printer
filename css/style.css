@@ -936,3 +936,7 @@ html[data-theme=orange] .sidebar-avatar{background:#C2410C!important}
 html[data-theme=orange] #ship-note a[href*="line.me"]{color:#4ade80!important}
 html[data-theme=orange] #ship-note a[href^="tel"]{color:#fb923c!important}
 html:not([data-theme=orange]) #ship-note a[href^="tel"]{color:#5b21b6!important}
+
+/* footer พื้นเข้ม: ลิงก์ LINE ใช้สีเดียวกับลิงก์อื่น */
+html:not([data-theme=orange]) .landing-footer a[href*="line.me"]{color:#d6d1e3}
+.landing-footer a[href*="line.me"]:hover{color:#4ade80}
