@@ -2245,3 +2245,9 @@ function scrollToSection(id){
   setTimeout(()=>{ if(!done){ done=true; jump(); } },dur+250); // กันกรณีเบราว์เซอร์ไม่วาดเฟรม
 }
 document.getElementById('hero-how-btn')?.addEventListener('click',e=>{e.preventDefault();scrollToSection('how-section');});
+// ลิงก์ในหน้า (#id) ทุกอัน เช่นใน footer ใช้การเลื่อนแบบเดียวกับปุ่มดูวิธีใช้ — หยุดพอดีใต้แถบเมนู
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]'); if(!a||a.classList.contains('skip-link')) return;
+  const id=a.getAttribute('href').slice(1); if(!id||!document.getElementById(id)) return;
+  e.preventDefault(); scrollToSection(id);
+});
