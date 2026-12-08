@@ -156,7 +156,7 @@ function uploadPendingModels(){
 async function waitForUploads(statusEl){
   const t0=Date.now();
   while(models.some(m=>m.uploading)&&Date.now()-t0<90000){
-    if(statusEl) statusEl.textContent='⏳ กำลังอัปโหลดไฟล์โมเดล รอสักครู่...';
+    if(statusEl) statusEl.textContent='กำลังอัปโหลดไฟล์โมเดล รอสักครู่...';
     await new Promise(r=>setTimeout(r,500));
   }
 }
@@ -379,9 +379,9 @@ async function debugFetchOrders(){
   el.innerHTML='<div style="padding:12px;font-family:var(--mono);font-size:12px;color:var(--muted)">กำลัง fetch /orders ...</div>';
   try{
     const data=await apiCall('GET','/orders');
-    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--green);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto">✅ response (${Array.isArray(data)?data.length+' items':'not array'}):\n${esc(JSON.stringify(data,null,2).slice(0,3000))}</div>`;
+    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--green);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto"><i class="ic ic-check" aria-hidden="true"></i> response (${Array.isArray(data)?data.length+' items':'not array'}):\n${esc(JSON.stringify(data,null,2).slice(0,3000))}</div>`;
   }catch(e){
-    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--red);white-space:pre-wrap">❌ Error: ${esc(e.message)}</div>`;
+    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--red);white-space:pre-wrap"><i class="ic ic-xcircle" aria-hidden="true"></i> Error: ${esc(e.message)}</div>`;
   }
 }
 
@@ -471,7 +471,7 @@ let orig={x:0,y:0,z:0};
 let S={x:0,y:0,z:0,sx:1,sy:1,sz:1,locked:true,mat:1.50,matName:'PLA',tech:'fdm',pattern:'Grid',color:'ขาว',qty:1,infill:25,ql:1.0,layerVal:0.16,support:true};
 
 function toggleDim(){const b=document.getElementById('dim-body'),c=document.getElementById('dim-chev');const h=b.style.display==='none';b.style.display=h?'':'none';c.textContent=h?'▼':'▶';}
-function toggleLock(){S.locked=!S.locked;document.getElementById('lock-btn').classList.toggle('on',S.locked);}
+function toggleLock(){S.locked=!S.locked;const lb=document.getElementById('lock-btn');lb.classList.toggle('on',S.locked);lb.setAttribute('aria-pressed',String(S.locked));}
 function syncDim(){
   ['x','y','z'].forEach(a=>{document.getElementById('s'+a).value=S[a].toFixed(3);document.getElementById('sc'+a).value=S['s'+a].toFixed(3);});
   if(meshObj)meshObj.scale.set(S.sx,S.sz,S.sy);
@@ -702,7 +702,7 @@ function updateOrderTotal(){
       const price=m.sliceResult?Math.round(m.sliceResult.weight_g*matRate+m.sliceResult.print_time_hrs*tRate)*m.qty:calcModelPrice(m)||'—';
       return `<div style="background:var(--surface);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px">
         <div style="font-weight:700;color:var(--text);margin-bottom:4px;display:flex;justify-content:space-between">
-          <span>📄 ${esc(m.name)}</span>
+          <span><i class="ic ic-file" aria-hidden="true"></i> ${esc(m.name)}</span>
           <span style="color:var(--orange)">฿${price}</span>
         </div>
         <div style="color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:1px 12px">
@@ -728,6 +728,9 @@ function openOrderModal(){
   if(!currentUser){ requireLogin('เข้าสู่ระบบด้วย Google เพื่อสั่งพิมพ์ — โมเดลและราคาที่คำนวณไว้ยังอยู่ครบ', openOrderModal); return; }
   document.getElementById('order-modal').classList.add('on');
   document.getElementById('order-modal-body').style.display='block';
+  window._modalOpener=document.activeElement;
+  document.getElementById('order-modal').setAttribute('role','dialog'); document.getElementById('order-modal').setAttribute('aria-modal','true');
+  setTimeout(()=>document.querySelector('#order-modal .modal-close')?.focus(),50);
   document.getElementById('order-success').style.display='none';
   renderAddrs();
   updateOrderTotal();
@@ -740,7 +743,20 @@ function openOrderModal(){
   const qtyEl=document.getElementById('cs-qty');
   if(qtyEl) qtyEl.textContent=totalQty;
 }
-function closeOrderModal(){document.getElementById('order-modal').classList.remove('on');}
+function closeOrderModal(){document.getElementById('order-modal').classList.remove('on');
+  // คืนโฟกัสไปที่ปุ่มที่เปิด modal
+  if(window._modalOpener&&document.contains(window._modalOpener)) window._modalOpener.focus(); window._modalOpener=null;}
+// modal: Esc ปิด, Tab วนอยู่ใน modal
+document.addEventListener('keydown',e=>{
+  const mb=document.getElementById('order-modal'); if(!mb||!mb.classList.contains('on')) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeOrderModal(); return; }
+  if(e.key==='Tab'){
+    const f=[...mb.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);
+    if(!f.length) return; const first=f[0], last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
 async function submitOrder(){
   if(!currentUser){alert('กรุณาเข้าสู่ระบบก่อนสั่งซื้อ');gotoLogin();return;}
   const n=document.getElementById('o-name').value.trim(),p=document.getElementById('o-phone').value.trim().replace(/\D/g,'');
@@ -920,7 +936,7 @@ async function saveQuote(){
 /* ============ HISTORY ============ */
 const STATUS_LABEL={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',printing:'กำลังพิมพ์',qc:'QC',shipped:'จัดส่งแล้ว',done:'รับแล้ว'};
 const STATUS_STEPS=['pending','confirmed','printing','qc','shipped','done'];
-const STATUS_ICONS={pending:'📋',confirmed:'✅',printing:'🖨️',qc:'🔍',shipped:'🚚',done:'⭐'};
+const STATUS_ICONS={pending:'<i class="ic ic-clipboard" aria-hidden="true"></i>',confirmed:'<i class="ic ic-check" aria-hidden="true"></i>',printing:'<i class="ic ic-printer" aria-hidden="true"></i>',qc:'<i class="ic ic-search" aria-hidden="true"></i>',shipped:'<i class="ic ic-truck" aria-hidden="true"></i>',done:'<i class="ic ic-star" aria-hidden="true"></i>'};
 function filterOrders(f,el){orderFilter=f;document.querySelectorAll('.hf-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderOrders();}
 async function renderOrders(){
   const el=document.getElementById('orders-table');
@@ -948,7 +964,7 @@ async function renderOrders(){
     }
   }
   const filtered=orderFilter==='all'?orders:orders.filter(o=>STATUS_STEPS[o.statusIdx]===orderFilter);
-  if(!filtered.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3">📦</div><div>ยังไม่มีคำสั่งซื้อ</div></div>';return;}
+  if(!filtered.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3"><i class="ic ic-package" aria-hidden="true"></i></div><div>ยังไม่มีคำสั่งซื้อ</div></div>';return;}
   el.innerHTML=`<table class="hist-table"><thead><tr>
     <th>เลขที่</th><th>วันที่</th><th>ไฟล์</th><th>วัสดุ</th><th>ขนาด</th><th>ราคา</th><th>สถานะ</th>
   </tr></thead><tbody>${filtered.map((o,i)=>{
@@ -971,7 +987,7 @@ async function renderOrders(){
     // per-file details
     const fileDetails=(o.perFileDetails&&o.perFileDetails.length>0)?o.perFileDetails.map(f=>`
       <div style="background:var(--surface);border-radius:8px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border)">
-        <div style="font-weight:700;color:var(--orange);margin-bottom:6px">📄 ${esc(f.name)} <span style="color:var(--text);font-weight:400">× ${esc(f.qty)} ชิ้น</span></div>
+        <div style="font-weight:700;color:var(--orange);margin-bottom:6px"><i class="ic ic-file" aria-hidden="true"></i> ${esc(f.name)} <span style="color:var(--text);font-weight:400">× ${esc(f.qty)} ชิ้น</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:12px;color:var(--muted)">
           <div>เทค: <span style="color:var(--text)">${esc(f.tech||'—')}</span></div>
           <div>วัสดุ: <span style="color:var(--text)">${esc(f.material||'—')}</span></div>
@@ -997,7 +1013,7 @@ async function renderOrders(){
       <td colspan="7" style="background:var(--card);padding:16px;border-bottom:1px solid var(--border)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
           <div>
-            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)">📦 รายละเอียดงาน</div>
+            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)"><i class="ic ic-package" aria-hidden="true"></i> รายละเอียดงาน</div>
             ${fileDetails}
             <div style="margin-top:8px;font-size:12px;color:var(--muted)">
               ${o.note?`<div>หมายเหตุ: <span style="color:var(--text)">${esc(o.note)}</span></div>`:''}
@@ -1006,7 +1022,7 @@ async function renderOrders(){
               <div style="margin-top:4px;font-size:14px;font-weight:700;color:var(--text)">รวมทั้งหมด: <span style="color:var(--orange)">฿${esc(o.price)}</span></div>
               ${o.trackingNumber?`
                 <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--green)">
-                  <div style="font-size:12px;color:var(--muted);margin-bottom:4px">🚚 เลขพัสดุ</div>
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:4px"><i class="ic ic-truck" aria-hidden="true"></i> เลขพัสดุ</div>
                   <div style="font-size:16px;font-weight:700;font-family:var(--mono);color:var(--green);letter-spacing:1px">${esc(o.trackingNumber)}</div>
                   <div style="font-size:12px;color:var(--muted);margin-top:4px">นำเลขนี้ไปตรวจสอบสถานะพัสดุได้เลยครับ</div>
                 </div>
@@ -1014,7 +1030,7 @@ async function renderOrders(){
             </div>
           </div>
           <div>
-            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)">🚀 สถานะ order</div>
+            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)"><i class="ic ic-activity" aria-hidden="true"></i> สถานะ order</div>
             ${timeline}
           </div>
         </div>
@@ -1047,7 +1063,7 @@ async function renderQuotes(){
     const saved=localStorage.getItem('p3d_quotes');
     if(saved) try{ quotes=JSON.parse(saved); }catch(_){}
   }
-  if(!quotes.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3">📋</div><div>ยังไม่มีใบเสนอราคา</div></div>';return;}
+  if(!quotes.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3"><i class="ic ic-clipboard" aria-hidden="true"></i></div><div>ยังไม่มีใบเสนอราคา</div></div>';return;}
   el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ไฟล์</th><th>วัสดุ</th><th>ขนาด</th><th>จำนวน</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${quotes.map(q=>`<tr>
     <td style="font-family:var(--mono);font-size:12px">${esc(q.id)}</td>
     <td>${esc(q.date)}</td>
@@ -1087,8 +1103,8 @@ function renderAdminOrders(){
       date: o.date||new Date(o.createdAt).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+new Date(o.createdAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
       statusIdx: Math.max(0,STATUS_STEPS.indexOf(o.status))
     }));
-    const dbg=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px;padding:6px 10px;background:var(--surface);border-radius:6px;font-family:var(--mono)">📊 ออเดอร์ทั้งหมด: ${adminOrders.length} รายการ</div>`;
-    if(!adminOrders.length){el.innerHTML=dbg+'<div class="empty-state">📦 ยังไม่มีออเดอร์</div>';return;}
+    const dbg=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px;padding:6px 10px;background:var(--surface);border-radius:6px;font-family:var(--mono)"><i class="ic ic-chart" aria-hidden="true"></i> ออเดอร์ทั้งหมด: ${adminOrders.length} รายการ</div>`;
+    if(!adminOrders.length){el.innerHTML=dbg+'<div class="empty-state"><i class="ic ic-package" aria-hidden="true"></i> ยังไม่มีออเดอร์</div>';return;}
     el.innerHTML=dbg+`<table class="hist-table"><thead><tr>
       <th>เลขที่</th><th>ลูกค้า</th><th>ไฟล์/งาน</th><th>ราคา</th><th>สถานะ</th><th>อัปเดต</th>
     </tr></thead><tbody>${adminOrders.map((o,i)=>`
@@ -1101,24 +1117,24 @@ function renderAdminOrders(){
         </td>
         <td style="font-size:12px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.files||o.file||'—')}</td>
         <td style="color:var(--orange);font-weight:600">฿${esc(o.price)}${priceFlag(o)}</td>
-        <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:12px;color:#22c55e">🧾</span>':o.status==='pending'?'<span style="margin-left:6px;font-size:12px;color:var(--muted)">⏳</span>':''}</td>
+        <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:12px;color:#22c55e"><i class="ic ic-receipt" aria-hidden="true"></i></span>':o.status==='pending'?'<span style="margin-left:6px;font-size:12px;color:var(--muted)"><i class="ic ic-hourglass" aria-hidden="true"></i></span>':''}</td>
         <td>${o.statusIdx<STATUS_STEPS.length-1
           ?`<button class="order-action-btn" onclick="event.stopPropagation();advanceAdminOrder('${esc(o._id)}',${o.statusIdx},this)">→ ${STATUS_LABEL[STATUS_STEPS[o.statusIdx+1]]}</button>`
           :'<span style="color:var(--green);font-size:12px">เสร็จสิ้น</span>'}
-          <button class="order-del-btn" title="ย้ายไปถังขยะ" aria-label="ลบออเดอร์" onclick="event.stopPropagation();trashOrder('${esc(o._id)}','${esc(o.id||o.orderId)}',this)">🗑</button></td>
+          <button class="order-del-btn" title="ย้ายไปถังขยะ" aria-label="ลบออเดอร์" onclick="event.stopPropagation();trashOrder('${esc(o._id)}','${esc(o.id||o.orderId)}',this)"><i class="ic ic-trash" aria-hidden="true"></i></button></td>
       </tr>
       <tr id="od-${i}" style="display:none">
         <td colspan="6" style="background:var(--card);padding:16px;border-bottom:1px solid var(--border)">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
             <div>
-              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)">📦 รายละเอียดงาน</div>
+              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)"><i class="ic ic-package" aria-hidden="true"></i> รายละเอียดงาน</div>
               <div style="display:flex;flex-direction:column;gap:4px;color:var(--muted)">
                 <div>ไฟล์: <span style="color:var(--text)">${esc(o.files||o.file||'—')}</span></div>
                 ${(o.perFileDetails&&o.perFileDetails.length>1)?`
                   <div style="margin-top:8px;font-weight:600;color:var(--text)">รายละเอียดแต่ละไฟล์:</div>
                   ${o.perFileDetails.map(f=>`
                     <div style="margin-top:6px;padding:8px;background:var(--surface);border-radius:6px;border:1px solid var(--border)">
-                      <div style="font-weight:600;color:var(--orange);margin-bottom:4px">📄 ${esc(f.name)}</div>
+                      <div style="font-weight:600;color:var(--orange);margin-bottom:4px"><i class="ic ic-file" aria-hidden="true"></i> ${esc(f.name)}</div>
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:12px">
                         <div>เทค: <span style="color:var(--text)">${esc(f.tech)}</span></div>
                         <div>จำนวน: <span style="color:var(--text)">${esc(f.qty)} ชิ้น</span></div>
@@ -1129,7 +1145,7 @@ function renderAdminOrders(){
                         <div>ขนาด: <span style="color:var(--text)">${esc(f.size)}</span></div>
                         <div>ราคา: <span style="color:var(--orange);font-weight:600">฿${esc(f.price)}</span></div>
                       </div>
-                      ${safeUrl(f.url)?`<a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}" style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;margin-top:6px">⬇ ดาวน์โหลด</a>`:'<div style="font-size:12px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด</div>'}
+                      ${safeUrl(f.url)?`<a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}" style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;margin-top:6px"><i class="ic ic-download" aria-hidden="true"></i> ดาวน์โหลด</a>`:'<div style="font-size:12px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด</div>'}
                     </div>
                   `).join('')}
                 `:`
@@ -1137,7 +1153,7 @@ function renderAdminOrders(){
                     <div style="margin-top:4px">
                       <a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}"
                         style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none">
-                        ⬇ ${esc(f.name)}
+                        <i class="ic ic-download" aria-hidden="true"></i> ${esc(f.name)}
                       </a>
                     </div>
                   `).join('')}
@@ -1154,7 +1170,7 @@ function renderAdminOrders(){
               </div>
             </div>
             <div>
-              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)">🚚 ที่อยู่จัดส่ง</div>
+              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)"><i class="ic ic-truck" aria-hidden="true"></i> ที่อยู่จัดส่ง</div>
               <div style="display:flex;flex-direction:column;gap:4px;color:var(--muted)">
                 <div>ชื่อ: <span style="color:var(--text);font-weight:600">${esc(o.name||'—')}</span></div>
                 <div>เบอร์: <span style="color:var(--text)">${esc(o.phone||'—')}</span></div>
@@ -1164,7 +1180,7 @@ function renderAdminOrders(){
                 <div>วิธีส่ง: <span style="color:var(--text)">${esc(o.shippingMethod||'—')}</span>${o.shipping>0?` <span style="color:var(--orange)">(+฿${esc(o.shipping)})</span>`:' <span style="color:var(--green)">(ฟรี)</span>'}</div>
                 <div>ราคารวม: <span style="color:var(--orange);font-weight:700;font-size:15px">฿${esc(o.price)}</span>${priceFlag(o,true)}</div>
                 <div style="margin-top:10px">
-                  <div style="font-weight:600;margin-bottom:6px;font-size:13px">🚚 เลขพัสดุ</div>
+                  <div style="font-weight:600;margin-bottom:6px;font-size:13px"><i class="ic ic-truck" aria-hidden="true"></i> เลขพัสดุ</div>
                   <div style="display:flex;gap:8px;align-items:center">
                     <input id="tracking-${esc(o._id)}" type="text" value="${esc(o.trackingNumber||'')}" placeholder="กรอกเลขพัสดุ" 
                       style="flex:1;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px">
@@ -1177,7 +1193,7 @@ function renderAdminOrders(){
                 </div>
               </div>
               ${(o.slipUrl)?`
-                <div style="margin-top:12px;font-weight:700;color:var(--text)">🧾 สลิปการโอนเงิน</div>
+                <div style="margin-top:12px;font-weight:700;color:var(--text)"><i class="ic ic-receipt" aria-hidden="true"></i> สลิปการโอนเงิน</div>
                 <div style="margin-top:6px">
                   <a href="${safeUrl(o.slipUrl)}" target="_blank" rel="noopener">
                     <img src="${safeUrl(o.slipUrl)}" alt="สลิปการโอนเงิน" style="max-width:100%;max-height:180px;border-radius:8px;border:2px solid var(--orange);cursor:pointer">
@@ -1189,7 +1205,7 @@ function renderAdminOrders(){
                     ✓ ยืนยันการชำระเงิน → เริ่มพิมพ์
                   </button>
                 `:'<div style="margin-top:8px;color:#22c55e;font-size:13px;font-weight:600">✓ ยืนยันการชำระแล้ว</div>'}
-              `:`<div style="margin-top:10px;font-size:12px;color:var(--muted);padding:8px;background:var(--surface);border-radius:6px;border:1px dashed var(--border)">⏳ รอลูกค้าส่งสลิป</div>`}
+              `:`<div style="margin-top:10px;font-size:12px;color:var(--muted);padding:8px;background:var(--surface);border-radius:6px;border:1px dashed var(--border)"><i class="ic ic-hourglass" aria-hidden="true"></i> รอลูกค้าส่งสลิป</div>`}
             </div>
           </div>
         </td>
@@ -1223,7 +1239,7 @@ async function renderTrash(){
   catch(e){ el.innerHTML=`<div class="empty-state" style="color:var(--red)">⚠ โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
   const c=document.getElementById('trash-count'); if(c) c.textContent=trashOrders.length?trashOrders.length:'';
   document.getElementById('empty-trash-btn').style.display=trashOrders.length?'inline-flex':'none';
-  if(!trashOrders.length){ el.innerHTML='<div class="empty-state"><div style="font-size:36px;opacity:.3">🗑️</div><div>ถังขยะว่าง</div></div>'; return; }
+  if(!trashOrders.length){ el.innerHTML='<div class="empty-state"><div style="font-size:36px;opacity:.3"><i class="ic ic-trash" aria-hidden="true"></i></div><div>ถังขยะว่าง</div></div>'; return; }
   const fmt=d=>d?new Date(d).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ราคา</th><th>ลบเมื่อ</th><th></th></tr></thead><tbody>${trashOrders.map(o=>`
     <tr>
@@ -1469,13 +1485,13 @@ let isSlicing=false; // lock — ป้องกัน estimate ซ้อนก�
 async function doEstimate(){
   // ถ้ากำลัง slice อยู่ → แสดงแจ้งเตือนและหยุด
   if(isSlicing){
-    showSliceStatus('⏳ กำลังประเมินอยู่ รอให้เสร็จก่อน','error');
+    showSliceStatus('กำลังประเมินอยู่ รอให้เสร็จก่อน','error');
     return;
   }
   // ใช้ไฟล์ของโมเดลที่เลือกอยู่เสมอ (เดิมถ้าเป็น STEP/3MF จะเผลอส่ง STL ไฟล์ก่อนหน้าไปคิดราคา)
   const am=models.find(x=>x.id===activeModelId);
   if(am){
-    if(am.converting){showSliceStatus('⏳ กำลังเตรียมโมเดล รอสักครู่','error');return;}
+    if(am.converting){showSliceStatus('กำลังเตรียมโมเดล รอสักครู่','error');return;}
     currentFile=am.file;
     window._origSTLBuffer=window._allSTLBuffers[am.id]||null;
   }
@@ -2079,8 +2095,8 @@ function renderModelsList(){
   list.innerHTML=models.map(m=>{
     const p=calcModelPrice(m);
     const badge=m.sliceResult
-      ?`<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">฿${p}</span>`
-      :`<span class="mp-tag" style="background:rgba(136,136,160,.1);color:var(--muted)">ยังไม่คำนวณ</span>`;
+      ?`<span class="mp-tag mp-tag-ok">฿${p}</span>`
+      :`<span class="mp-tag mp-tag-muted">ยังไม่คำนวณ</span>`;
     const dim=isSlicing&&!m.active;
     return `<div class="mp-card${m.active?' active':''}" onclick="${dim?'':`setActiveModel('${m.id}')`}" style="${dim?'opacity:.55;cursor:not-allowed':''}">
       <div class="mp-card-top">
@@ -2095,11 +2111,11 @@ function renderModelsList(){
       <div class="mp-tags">
         <span class="mp-tag mp-tag-${(m.settings?.tech||S.tech)==='fdm'?'fdm':'sla'}">${(m.settings?.tech||S.tech).toUpperCase()}</span>
         ${m.nonManifold?'<span class="mp-tag mp-tag-warn" title="โมเดลอาจมีรูหรือผิวไม่ปิด">⚠ โมเดลอาจไม่สมบูรณ์</span>':''}
-        ${m.converting?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#2563eb">⚙ กำลังเตรียมโมเดล</span>':''}
-        ${m.noPreview?'<span class="mp-tag" title="ไม่มีพรีวิว แต่คำนวณราคาได้">ไม่มีพรีวิว</span>':''}
+        ${m.converting?'<span class="mp-tag mp-tag-info"><i class="ic ic-settings" aria-hidden="true"></i> กำลังเตรียมโมเดล</span>':''}
+        ${m.noPreview?'<span class="mp-tag mp-tag-muted" title="ไม่มีพรีวิว แต่คำนวณราคาได้">ไม่มีพรีวิว</span>':''}
         ${m.convertError?'<span class="mp-tag mp-tag-warn">⚠ เปิดไฟล์ไม่ได้</span>':''}
-        ${m.uploading?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⬆ กำลังอัปโหลด</span>':''}
-        ${m.fileUrl&&!m.uploading?'<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">☁ บันทึกแล้ว</span>':''}
+        ${m.uploading?'<span class="mp-tag mp-tag-info"><i class="ic ic-upload" aria-hidden="true"></i> กำลังอัปโหลด</span>':''}
+        ${m.fileUrl&&!m.uploading?'<span class="mp-tag mp-tag-ok"><i class="ic ic-cloud" aria-hidden="true"></i> บันทึกแล้ว</span>':''}
         ${badge}
         <div class="mp-qty" onclick="event.stopPropagation()">
           <button class="mp-qty-btn" onclick="changeQty('${m.id}',-1)">−</button>
