@@ -395,9 +395,27 @@ let isWire=false;let curColor='#E8E8E8';
 let orb={theta:.6,phi:1.0,r:300,tx:0,ty:0,tz:0};
 let drag={on:false,sx:0,sy:0};
 
+let _no3D=false;
+function _showNo3D(){
+  _no3D=true; hideViewerStatus();
+  const c=document.getElementById('viewer-canvas'); if(c) c.style.display='none';
+  let n=document.getElementById('no3d-note');
+  if(!n){ n=document.createElement('div'); n.id='no3d-note'; n.className='no3d-note';
+    n.innerHTML='<b>เบราว์เซอร์นี้แสดงภาพ 3D ไม่ได้</b><span>ยังอัปโหลดไฟล์ คำนวณราคา และสั่งพิมพ์ได้ตามปกติ — ถ้าอยากเห็นพรีวิว ให้เปิด “Hardware acceleration” ในการตั้งค่าเบราว์เซอร์ หรือลอง Chrome / Safari</span>';
+    document.getElementById('viewer-center')?.appendChild(n); }
+}
 function initViewer(){
   const canvas=document.getElementById('viewer-canvas');
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  if(typeof THREE==='undefined'){
+    // cdnjs ถูกบล็อก/ช้า → ลองโหลด three.js จาก jsDelivr อีกที่หนึ่ง
+    if(!initViewer._retry){ initViewer._retry=true;
+      const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+      s.onload=()=>{ _safe('viewer-retry',initViewer); };
+      s.onerror=_showNo3D; document.head.appendChild(s);
+      return; }
+    _showNo3D(); return; }
+  try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }
+  catch(e){ console.warn('WebGL unavailable',e); renderer=null; _showNo3D(); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
   renderer.setClearColor(0xf1eff7,1);
   scene=new THREE.Scene();
@@ -431,7 +449,7 @@ function resizeV(){
   if(camera){camera.aspect=w/h;camera.updateProjectionMatrix();}
 }
 
-function animateV(){requestAnimationFrame(animateV);const sp=Math.sin(orb.phi),cp=Math.cos(orb.phi);camera.position.set(orb.tx+orb.r*sp*Math.sin(orb.theta),orb.ty+orb.r*cp,orb.tz+orb.r*sp*Math.cos(orb.theta));camera.lookAt(orb.tx,orb.ty,orb.tz);renderer.render(scene,camera);}
+function animateV(){if(!renderer)return;requestAnimationFrame(animateV);const sp=Math.sin(orb.phi),cp=Math.cos(orb.phi);camera.position.set(orb.tx+orb.r*sp*Math.sin(orb.theta),orb.ty+orb.r*cp,orb.tz+orb.r*sp*Math.cos(orb.theta));camera.lookAt(orb.tx,orb.ty,orb.tz);renderer.render(scene,camera);}
 function resetCam(){orb.theta=.6;orb.phi=1.0;orb.tx=0;orb.tz=0;if(meshObj){const b=new THREE.Box3().setFromObject(meshObj);const s=b.getSize(new THREE.Vector3());const c=b.getCenter(new THREE.Vector3());orb.r=Math.max(s.x,s.y,s.z)*2.5;orb.ty=c.y;}else{orb.r=300;orb.ty=0;}}
 function toggleWire(){isWire=!isWire;document.getElementById('wire-btn').classList.toggle('on',isWire);if(meshObj)meshObj.traverse(c=>{if(c.isMesh&&c.material)c.material.wireframe=isWire;});}
 function applyColor(hex){curColor=hex;if(meshObj){const col=new THREE.Color(hex);meshObj.traverse(c=>{if(c.isMesh&&c.material)c.material.color.set(col);});}}
@@ -439,7 +457,22 @@ function parseSTL(buf){const dv=new DataView(buf);const n=dv.getUint32(80,true);
 function parseBin(buf,n,dv){const pos=new Float32Array(n*9),nor=new Float32Array(n*9);let o=84;for(let i=0;i<n;i++){const nx=dv.getFloat32(o,true),ny=dv.getFloat32(o+4,true),nz=dv.getFloat32(o+8,true);o+=12;for(let v=0;v<3;v++){const b=(i*3+v)*3;pos[b]=dv.getFloat32(o,true);pos[b+1]=dv.getFloat32(o+4,true);pos[b+2]=dv.getFloat32(o+8,true);nor[b]=nx;nor[b+1]=ny;nor[b+2]=nz;o+=12;}o+=2;}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));return g;}
 function parseAsc(txt){const pos=[],nor=[];let nx=0,ny=0,nz=0;for(const ln of txt.split('\n')){const t=ln.trim();if(t.startsWith('facet normal')){const p=t.split(/\s+/);nx=+p[2];ny=+p[3];nz=+p[4];}else if(t.startsWith('vertex')){const p=t.split(/\s+/);pos.push(+p[1],+p[2],+p[3]);nor.push(nx,ny,nz);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nor),3));return g;}
 
+// กรอบขนาด STL โดยไม่ใช้ three.js → [minX,minY,minZ,maxX,maxY,maxZ]
+function stlBounds(buf){
+  const dv=new DataView(buf), mn=[Infinity,Infinity,Infinity], mx=[-Infinity,-Infinity,-Infinity];
+  const add=(x,y,z)=>{const v=[x,y,z];for(let k=0;k<3;k++){if(v[k]<mn[k])mn[k]=v[k];if(v[k]>mx[k])mx[k]=v[k];}};
+  const n=buf.byteLength>=84?dv.getUint32(80,true):0;
+  if(84+n*50===buf.byteLength){ for(let i=0,o=84;i<n;i++,o+=50) for(let v=0;v<3;v++){const q=o+12+v*12;add(dv.getFloat32(q,true),dv.getFloat32(q+4,true),dv.getFloat32(q+8,true));} }
+  else { const re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g, t=new TextDecoder().decode(buf); let m; while((m=re.exec(t))) add(+m[1],+m[2],+m[3]); }
+  return isFinite(mn[0])?[...mn,...mx]:null;
+}
 function loadModel(buf,fname){
+  if(_no3D||!scene){ // ไม่มี 3D: ข้ามพรีวิว แต่ยังอ่านขนาดและคำนวณราคาได้
+    hideViewerStatus();
+    try{ const bb=stlBounds(buf); if(bb){
+      orig.x=+(bb[3]-bb[0]).toFixed(3); orig.y=+(bb[4]-bb[1]).toFixed(3); orig.z=+(bb[5]-bb[2]).toFixed(3);
+      S.x=orig.x;S.y=orig.y;S.z=orig.z;S.sx=S.sy=S.sz=1; clearP();document.getElementById('pre100').classList.add('on');syncDim(); } }catch(e){console.error(e);}
+    return; }
   setViewerStatus('กำลังโหลดโมเดล...');
   setTimeout(()=>{
     try{
@@ -461,7 +494,7 @@ function loadModel(buf,fname){
       S.x=orig.x;S.y=orig.y;S.z=orig.z;S.sx=S.sy=S.sz=1;
       clearP();document.getElementById('pre100').classList.add('on');syncDim();
     }catch(e){console.error(e);}
-    document.getElementById('viewer-loading').style.display='none';
+    hideViewerStatus();
   },30);
 }
 
@@ -1638,23 +1671,29 @@ function triggerReslice(){
 }
 
 /* ============ INIT ============ */
-window.addEventListener('load',()=>{
-  initViewer();
-  buildMaterialGrid();
-  buildColorRow();
-  syncDim();
-  renderAddrs();
-  document.getElementById('tech-fdm').classList.toggle('disabled',!adminSettings.fdmEnabled);
-  document.getElementById('tech-sla').classList.toggle('disabled',!adminSettings.slaEnabled);
-
-  document.getElementById('hero-start-btn').addEventListener('click',startApp);
-  setupUserNav();
-
-  // restore session ถ้ามี token เก่า
-  initAuth();
-  const faqCta=document.getElementById('faq-cta-btn');
-  if(faqCta)faqCta.addEventListener('click',()=>document.getElementById('hero-start-btn').click());
-});
+// เริ่มทันทีที่ HTML พร้อม (สคริปต์เป็น defer) — ไม่รอ window 'load' ซึ่งรอรูป/ฟอนต์/สคริปต์ภายนอกทุกตัว
+// (Opera ที่เปิดตัวบล็อกโฆษณา/VPN ทำให้ load มาช้ามากหรือไม่มา → ปุ่มกดไม่ติด, spinner ค้าง)
+// แต่ละขั้นแยก try/catch: ขั้นหนึ่งพัง ขั้นอื่นยังทำงาน
+function _safe(name,fn){try{fn();}catch(e){console.error('[init] '+name,e);}}
+let _booted=false;
+function bootApp(){
+  if(_booted) return; _booted=true;
+  _safe('hero-start',()=>document.getElementById('hero-start-btn').addEventListener('click',startApp));
+  _safe('faq-cta',()=>{const f=document.getElementById('faq-cta-btn');if(f)f.addEventListener('click',startApp);});
+  _safe('viewer',initViewer);
+  _safe('materials',buildMaterialGrid);
+  _safe('colors',buildColorRow);
+  _safe('dims',syncDim);
+  _safe('addrs',renderAddrs);
+  _safe('tech',()=>{
+    document.getElementById('tech-fdm').classList.toggle('disabled',!adminSettings.fdmEnabled);
+    document.getElementById('tech-sla').classList.toggle('disabled',!adminSettings.slaEnabled);
+  });
+  _safe('usernav',setupUserNav);
+  _safe('auth',initAuth); // restore session ถ้ามี token เก่า
+}
+// รอให้ทั้งไฟล์นี้รันจบก่อน (ตัวแปร let ด้านล่างต้องถูกประกาศแล้ว) — DOMContentLoaded มาหลังสคริปต์ defer เสมอ
+if(document.readyState==='complete') setTimeout(bootApp,0); else document.addEventListener('DOMContentLoaded',bootApp);
 
 // ทุก upload ผ่าน addModels() เดียวกันเสมอ — ไม่ว่าจะมาจาก viewer หรือ Models panel
 document.getElementById('file-input').addEventListener('change',function(e){
@@ -2193,7 +2232,7 @@ if(mpAdd){
     mesh.rotation.y=now/1000*.35;
     r.render(sc,cam);
   }
-  function start(){ if(started||!mq.matches||rm.matches) return; started=true; build(); size(); t0=performance.now(); raf=requestAnimationFrame(frame); }
+  function start(){ if(started||!mq.matches||rm.matches) return; started=true; try{ build(); }catch(e){ console.warn('hero 3D off',e); cv.style.display='none'; return; } size(); t0=performance.now(); raf=requestAnimationFrame(frame); }
   function stop(){ cancelAnimationFrame(raf); }
   window.addEventListener('resize',()=>{ if(started) size(); else start(); });
   mq.addEventListener?.('change',()=>{ if(mq.matches) start(); });
