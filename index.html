@@ -32,10 +32,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <script>try{if(localStorage.getItem('orca_theme')==='orange')document.documentElement.setAttribute('data-theme','orange')}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=adb7aee7">
-<link rel="stylesheet" href="css/theme-orange.css?v=adb7aee7">
+<link rel="stylesheet" href="css/style.css?v=6d414901">
+<link rel="stylesheet" href="css/theme-orange.css?v=6d414901">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=adb7aee7"></script>
+<script defer src="js/app.js?v=6d414901"></script>
 <script type="application/ld+json">
 [
  {
@@ -102,6 +102,7 @@
 
 </head>
 <body>
+<a class="skip-link" href="#how-section">ข้ามไปเนื้อหาหลัก</a>
 
 <!-- ===== TOP NAV (landing only) ===== -->
 <nav class="nav" id="app-nav">
@@ -111,7 +112,7 @@
   <div class="nav-r" id="nav-r">
     <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span></button>
     <button onclick="gotoLogin()" style="padding:6px 14px;background:transparent;border:1.5px solid var(--border-light);color:var(--text);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)">เข้าสู่ระบบ</button>
-    <button onclick="gotoLogin()" style="padding:6px 14px;background:var(--orange);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)">สมัครใช้งาน</button>
+    <button class="btn-cta" onclick="gotoLogin()" style="padding:6px 14px;background:var(--orange);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)">สมัครใช้งาน</button>
   </div>
   <div class="nav-r" id="nav-user" style="display:none">
     <button class="theme-toggle" onclick="toggleTheme()" title="สลับธีมสี ม่วง/ส้ม" aria-label="สลับธีมสี ม่วง/ส้ม"><span class="sw sw-orange"></span><span class="sw sw-purple"></span></button>
@@ -121,8 +122,8 @@
       <div class="umi name" id="menu-name"></div>
       <div class="umi" onclick="showApp('orders',null)">ประวัติคำสั่งซื้อ</div>
       <div class="umi" onclick="showApp('quotes',null)">ใบเสนอราคา</div>
-      <div class="umi" id="admin-menu-item" onclick="showAdmin()" style="display:none">⚙️ Admin Panel</div>
-      <div class="umi" onclick="toggleTheme()">🎨 สลับธีมสี ม่วง/ส้ม</div>
+      <div class="umi" id="admin-menu-item" onclick="showAdmin()" style="display:none"><i class="ic ic-settings" aria-hidden="true"></i> Admin Panel</div>
+      <div class="umi" onclick="toggleTheme()"><i class="ic ic-palette" aria-hidden="true"></i> สลับธีมสี ม่วง/ส้ม</div>
       <div class="umi red" onclick="logout()">ออกจากระบบ</div>
     </div>
   </div>
@@ -159,7 +160,7 @@
     <div class="stat-box"><div class="stat-num">MRT บางอ้อ</div><div class="stat-lbl">ที่ตั้งร้าน</div></div>
   </div>
   </div><!-- /hero-screen -->
-  <div class="how-section" id="how-section">
+  <div class="how-section" id="how-section" style="scroll-margin-top:60px">
     <div class="section-title">วิธีใช้งาน 3 ขั้นตอน</div>
     <div class="section-sub">ง่ายกว่าที่คิด ไม่ต้องมีความรู้ด้าน 3D</div>
     <div class="steps-grid">
@@ -198,7 +199,7 @@
     <div style="color:var(--muted);font-size:14px;margin-bottom:1.5rem">มีคำถามหรืองานพิเศษ ทักมาได้เลยครับ</div>
     <div class="contact-btns" style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap">
       <a href="https://line.me/ti/p/zMjFtLkalt" target="_blank" rel="noopener"
-        style="display:flex;align-items:center;gap:10px;background:#06C755;color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none">
+        style="display:flex;align-items:center;gap:10px;background:#06833B;color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.02 2 11c0 3.09 1.59 5.82 4.05 7.58L5 21l3.18-1.58C9.33 19.79 10.64 20 12 20c5.52 0 10-4.02 10-9S17.52 2 12 2z"/></svg>
         LINE: อ๋อง (ong)
       </a>
@@ -326,7 +327,7 @@
         <button class="vt-btn" onclick="resetCam()" title="รีเซ็ตมุมมอง" aria-label="รีเซ็ตมุมมอง">⟳</button>
         <button class="vt-btn" id="wire-btn" onclick="toggleWire()" title="โหมดโครงลวด" aria-label="โหมดโครงลวด">⬡</button>
       </div>
-      <div class="viewer-hint">🖱 ลาก = หมุน · ล้อเมาส์ = ซูม · Shift+ลาก = เลื่อน</div>
+      <div class="viewer-hint"><i class="ic ic-mouse" aria-hidden="true"></i> ลาก = หมุน · ล้อเมาส์ = ซูม · Shift+ลาก = เลื่อน</div>
     </div>
 
     <!-- SETTINGS PANEL -->
@@ -364,26 +365,26 @@
               <!-- X Y Z headers -->
               <div style="display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:6px;margin-bottom:4px">
                 <div></div>
-                <div style="text-align:center;font-size:12px;font-weight:700;color:#EF4444">X</div>
-                <div style="text-align:center;font-size:12px;font-weight:700;color:#10B981">Y</div>
-                <div style="text-align:center;font-size:12px;font-weight:700;color:#3B82F6">Z</div>
+                <div class="ax-x" style="text-align:center;font-size:12px;font-weight:700">X</div>
+                <div class="ax-y" style="text-align:center;font-size:12px;font-weight:700">Y</div>
+                <div class="ax-z" style="text-align:center;font-size:12px;font-weight:700">Z</div>
               </div>
 
               <!-- Size row -->
               <div style="display:grid;grid-template-columns:72px 1fr 1fr 1fr;gap:6px;margin-bottom:6px;align-items:center">
                 <div style="font-size:12px;color:var(--muted)">ขนาด (mm)</div>
-                <input type="number" class="ax-inp" id="sx" value="0" step="0.001" onchange="onSize('x')">
-                <input type="number" class="ax-inp" id="sy" value="0" step="0.001" onchange="onSize('y')">
-                <input type="number" class="ax-inp" id="sz" value="0" step="0.001" onchange="onSize('z')">
+                <input type="number" class="ax-inp" id="sx" aria-label="ขนาดแกน X (มม.)" value="0" step="0.001" onchange="onSize('x')">
+                <input type="number" class="ax-inp" id="sy" aria-label="ขนาดแกน Y (มม.)" value="0" step="0.001" onchange="onSize('y')">
+                <input type="number" class="ax-inp" id="sz" aria-label="ขนาดแกน Z (มม.)" value="0" step="0.001" onchange="onSize('z')">
               </div>
 
               <!-- Scale row -->
               <div style="display:grid;grid-template-columns:72px 28px 1fr 1fr 1fr;gap:6px;margin-bottom:8px;align-items:center">
                 <div style="font-size:12px;color:var(--muted)">สเกล</div>
-                <div class="lock-btn on" id="lock-btn" onclick="toggleLock()" style="width:26px;height:26px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><path d="M18 10V7a6 6 0 00-12 0v3H4v12h16V10h-2zM8 7a4 4 0 018 0v3H8V7z"/></svg></div>
-                <input type="number" class="ax-inp" id="scx" value="1.000" step="0.001" min="0.001" onchange="onScale('x')">
-                <input type="number" class="ax-inp" id="scy" value="1.000" step="0.001" min="0.001" onchange="onScale('y')">
-                <input type="number" class="ax-inp" id="scz" value="1.000" step="0.001" min="0.001" onchange="onScale('z')">
+                <div class="lock-btn on" id="lock-btn" role="button" tabindex="0" aria-label="ล็อกสัดส่วน" aria-pressed="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLock()}" onclick="toggleLock()" style="width:26px;height:26px"><svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px"><path d="M18 10V7a6 6 0 00-12 0v3H4v12h16V10h-2zM8 7a4 4 0 018 0v3H8V7z"/></svg></div>
+                <input type="number" class="ax-inp" id="scx" aria-label="สเกลแกน X" value="1.000" step="0.001" min="0.001" onchange="onScale('x')">
+                <input type="number" class="ax-inp" id="scy" aria-label="สเกลแกน Y" value="1.000" step="0.001" min="0.001" onchange="onScale('y')">
+                <input type="number" class="ax-inp" id="scz" aria-label="สเกลแกน Z" value="1.000" step="0.001" min="0.001" onchange="onScale('z')">
               </div>
 
               <!-- Presets -->
@@ -399,8 +400,8 @@
               <!-- Info -->
               <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">ปัจจุบัน</span><span style="color:var(--text);font-family:var(--mono);font-weight:600" id="cur-size">0 × 0 × 0 mm</span></div>
-                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:#666;font-family:var(--mono)">245 × 245 × 245 mm</span></div>
-                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:#666;font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">สูงสุด</span><span style="color:var(--muted);font-family:var(--mono)">245 × 245 × 245 mm</span></div>
+                <div style="display:flex;gap:8px;font-size:12px"><span style="color:var(--muted);width:48px;flex-shrink:0">ต่ำสุด</span><span style="color:var(--muted);font-family:var(--mono)">0.2 × 0.2 × 0.2 mm</span></div>
               </div>
               <div class="warn-box" id="warn-box" style="margin-top:8px">⚠️ <span id="warn-txt">เกิน 245mm</span> — ปรับ scale</div>
             </div>
@@ -458,7 +459,7 @@
         <!-- Note -->
         <div class="sp-section">
           <div class="sp-label">หมายเหตุถึงช่าง</div>
-          <textarea class="sp-textarea" id="tech-note" placeholder="เช่น ต้องการผิวเรียบพิเศษ, ไม่ต้องมี brim ฯลฯ"></textarea>
+          <textarea class="sp-textarea" id="tech-note" aria-label="หมายเหตุถึงช่าง" placeholder="เช่น ต้องการผิวเรียบพิเศษ, ไม่ต้องมี brim ฯลฯ"></textarea>
         </div>
 
         <!-- Print Result -->
@@ -511,7 +512,7 @@
   <!-- BOTTOM BAR -->
   <div class="bottom-bar" id="bottom-bar">
     <div style="display:flex;align-items:center;gap:12px;padding-left:220px">
-      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:var(--card);border:1px solid var(--border-light);border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:var(--muted);font-family:var(--font);opacity:.4" disabled>📋 บันทึกใบเสนอราคา</button>
+      <button id="save-quote-btn" onclick="saveQuote()" style="display:none;padding:0 14px;height:34px;background:var(--card);border:1px solid var(--border-light);border-radius:8px;font-size:12px;font-weight:600;cursor:not-allowed;color:var(--muted);font-family:var(--font);opacity:.4" disabled><i class="ic ic-clipboard" aria-hidden="true"></i> บันทึกใบเสนอราคา</button>
       <div>
         <div class="bb-queue" id="bb-queue-status" style="display:none">ในคิว: <span>—</span></div>
         <div style="font-size:12px;color:var(--muted)" id="bb-time">อัปโหลดไฟล์ แล้วกด “คำนวณราคา”</div>
@@ -600,7 +601,7 @@
   <div class="modal">
     <div class="modal-header">
       สั่งพิมพ์
-      <button class="modal-close" onclick="closeOrderModal()">×</button>
+      <button class="modal-close" onclick="closeOrderModal()" aria-label="ปิด">×</button>
     </div>
     <div class="modal-body" id="order-modal-body">
       <div class="cs">
@@ -613,33 +614,33 @@
       </div>
       <div class="sec-div">Coupon</div>
       <div class="coupon-row">
-        <input type="text" id="coupon-input" placeholder="รหัสส่วนลด" style="text-transform:uppercase">
+        <input type="text" id="coupon-input" placeholder="รหัสส่วนลด" aria-label="รหัสส่วนลด" style="text-transform:uppercase">
         <button onclick="applyCoupon()">ใช้โค้ด</button>
       </div>
       <div class="coupon-ok" id="coupon-ok"></div>
       <div class="coupon-err" id="coupon-err"></div>
       <div class="sec-div">ข้อมูลผู้สั่ง</div>
-      <div class="fg"><label>ชื่อ-นามสกุล</label><input type="text" id="o-name" placeholder="ชื่อของคุณ"></div>
-      <div class="fg"><label>เบอร์โทรศัพท์</label><input type="tel" id="o-phone" placeholder="08x-xxx-xxxx" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"></div>
+      <div class="fg"><label for="o-name">ชื่อ-นามสกุล</label><input type="text" id="o-name" placeholder="ชื่อของคุณ" autocomplete="name"></div>
+      <div class="fg"><label for="o-phone">เบอร์โทรศัพท์</label><input type="tel" id="o-phone" autocomplete="tel" placeholder="08x-xxx-xxxx" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"></div>
       <div class="sec-div">ที่อยู่จัดส่ง</div>
       <div id="addr-list-wrap"></div>
       <button class="add-addr-btn" id="show-new-addr-btn" onclick="showNewAddr()">+ เพิ่มที่อยู่ใหม่</button>
       <div id="new-addr-form" style="display:none;margin-top:10px">
-        <div class="fg"><label>ชื่อที่อยู่</label><input type="text" id="addr-label" placeholder="บ้าน / ที่ทำงาน"></div>
-        <div class="fg"><label>ที่อยู่</label><textarea id="o-addr" placeholder="บ้านเลขที่ ถนน แขวง เขต จังหวัด รหัสไปรษณีย์"></textarea></div>
+        <div class="fg"><label for="addr-label">ชื่อที่อยู่</label><input type="text" id="addr-label" placeholder="บ้าน / ที่ทำงาน"></div>
+        <div class="fg"><label for="o-addr">ที่อยู่</label><textarea id="o-addr" placeholder="บ้านเลขที่ ถนน แขวง เขต จังหวัด รหัสไปรษณีย์"></textarea></div>
         <button onclick="saveAddress()" style="background:var(--dark);color:#fff;padding:8px 16px;border-radius:8px;border:none;font-family:var(--font);font-size:13px;cursor:pointer;font-weight:600">บันทึกที่อยู่</button>
       </div>
       <div class="sec-div" style="margin-top:14px">การจัดส่ง & ชำระเงิน</div>
-      <div class="fg"><label>วิธีจัดส่ง</label><select id="o-ship" onchange="updateOrderTotal()"><option value="50" selected>ไปรษณีย์ไทย +฿50</option></select></div>
-      <div id="ship-note" style="font-size:12px;color:var(--muted);margin-top:-8px;padding:8px 10px;background:var(--surface);border-radius:6px;line-height:1.6">🛵 อยู่ใกล้ <strong style="color:var(--text)">MRT บางอ้อ</strong>? ต้องการส่ง Grab ทักมาคุยก่อนสั่งได้ที่ <a href="https://line.me/ti/p/zMjFtLkalt" target="_blank" rel="noopener" style="color:#06C755;font-weight:600">LINE</a> หรือโทร <a href="tel:0876183448" style="color:var(--orange);font-weight:600">087-618-3448</a></div>
-      <div class="fg"><label>วิธีชำระเงิน</label><select id="o-payment" onchange="updatePaymentDisplay()"><option value="bank">โอนผ่านธนาคาร</option><option value="promptpay">PromptPay</option></select></div>
-      <div class="fg"><label>หมายเหตุ</label><textarea id="o-note2" style="min-height:60px" placeholder="หมายเหตุการจัดส่ง"></textarea></div>
+      <div class="fg"><label for="o-ship">วิธีจัดส่ง</label><select id="o-ship" onchange="updateOrderTotal()"><option value="50" selected>ไปรษณีย์ไทย +฿50</option></select></div>
+      <div id="ship-note" style="font-size:12px;color:var(--muted);margin-top:-8px;padding:8px 10px;background:var(--surface);border-radius:6px;line-height:1.6"><i class="ic ic-bike" aria-hidden="true"></i> อยู่ใกล้ <strong style="color:var(--text)">MRT บางอ้อ</strong>? ต้องการส่ง Grab ทักมาคุยก่อนสั่งได้ที่ <a href="https://line.me/ti/p/zMjFtLkalt" target="_blank" rel="noopener" class="tap-link" style="color:#047a3a;font-weight:600">LINE</a> หรือโทร <a href="tel:0876183448" class="tap-link" style="color:var(--om,var(--orange));font-weight:600">087-618-3448</a></div>
+      <div class="fg"><label for="o-payment">วิธีชำระเงิน</label><select id="o-payment" onchange="updatePaymentDisplay()"><option value="bank">โอนผ่านธนาคาร</option><option value="promptpay">PromptPay</option></select></div>
+      <div class="fg"><label for="o-note2">หมายเหตุ</label><textarea id="o-note2" style="min-height:60px" placeholder="หมายเหตุการจัดส่ง"></textarea></div>
       <button class="submit-btn" onclick="submitOrder()">ยืนยันคำสั่งซื้อ ฿<span id="final-btn">0</span></button>
     </div>
     <div id="order-success" style="display:none">
       <div class="success-wrap">
         <div style="text-align:center;margin-bottom:16px">
-          <div style="font-size:22px;font-weight:800;margin-bottom:4px">📦 รับออร์เดอร์แล้ว!</div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:4px"><i class="ic ic-package" aria-hidden="true"></i> รับออร์เดอร์แล้ว!</div>
           <div style="color:var(--muted);font-size:13px">กรุณาชำระเงินเพื่อให้เราเริ่มพิมพ์งาน</div>
         </div>
 
@@ -672,13 +673,13 @@
 
         <!-- อัปโหลดสลิป -->
         <div style="background:var(--surface);border-radius:12px;padding:16px;border:1px solid var(--border)">
-          <div style="font-weight:700;margin-bottom:10px;font-size:14px">📎 แนบสลิปการโอนเงิน</div>
+          <div style="font-weight:700;margin-bottom:10px;font-size:14px"><i class="ic ic-clip" aria-hidden="true"></i> แนบสลิปการโอนเงิน</div>
           <div id="slip-drop-zone" onclick="document.getElementById('slip-file-input').click()"
             style="border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:border-color .2s"
             ondragover="event.preventDefault();this.style.borderColor='var(--orange)'"
             ondragleave="this.style.borderColor='var(--border)'"
             ondrop="handleSlipDrop(event)">
-            <div style="font-size:28px;margin-bottom:6px">🧾</div>
+            <div style="font-size:28px;margin-bottom:6px"><i class="ic ic-receipt" aria-hidden="true"></i></div>
             <div style="font-size:13px;color:var(--muted)">คลิกหรือลากสลิปมาวางที่นี่</div>
             <div style="font-size:12px;color:var(--muted);margin-top:4px">JPG, PNG ไม่เกิน 5MB</div>
           </div>
@@ -709,12 +710,12 @@
     <div>
       <div class="card">
         <div style="padding:8px">
-          <div class="admin-nav-item on" onclick="switchAdmin('dashboard',this)">📊 Dashboard</div>
-          <div class="admin-nav-item" onclick="switchAdmin('pricing',this)">💰 ราคา</div>
-          <div class="admin-nav-item" onclick="switchAdmin('materials',this)">🧵 วัสดุ & สี</div>
-          <div class="admin-nav-item" onclick="switchAdmin('orders',this)">📦 ออเดอร์</div>
-          <div class="admin-nav-item" onclick="switchAdmin('coupons',this)">🎟️ Coupon</div>
-          <div class="admin-nav-item" onclick="switchAdmin('trash',this);renderTrash()">🗑️ ถังขยะ <span id="trash-count" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></div>
+          <div class="admin-nav-item on" onclick="switchAdmin('dashboard',this)"><i class="ic ic-chart" aria-hidden="true"></i> Dashboard</div>
+          <div class="admin-nav-item" onclick="switchAdmin('pricing',this)"><i class="ic ic-coins" aria-hidden="true"></i> ราคา</div>
+          <div class="admin-nav-item" onclick="switchAdmin('materials',this)"><i class="ic ic-layers" aria-hidden="true"></i> วัสดุ & สี</div>
+          <div class="admin-nav-item" onclick="switchAdmin('orders',this)"><i class="ic ic-package" aria-hidden="true"></i> ออเดอร์</div>
+          <div class="admin-nav-item" onclick="switchAdmin('coupons',this)"><i class="ic ic-ticket" aria-hidden="true"></i> Coupon</div>
+          <div class="admin-nav-item" onclick="switchAdmin('trash',this);renderTrash()"><i class="ic ic-trash" aria-hidden="true"></i> ถังขยะ <span id="trash-count" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></div>
           <div class="admin-nav-item" style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px;color:var(--muted)" onclick="showApp('print',null)">← กลับหน้าหลัก</div>
         </div>
       </div>
@@ -782,13 +783,13 @@
       </div>
       <div class="admin-section" id="adm-trash">
         <div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <span>🗑️ ถังขยะ</span>
+          <span><i class="ic ic-trash" aria-hidden="true"></i> ถังขยะ</span>
           <button class="btn btn-danger btn-sm" id="empty-trash-btn" onclick="emptyTrash()" style="display:none">ลบถาวรทั้งหมด</button>
         </div>
         <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">ออเดอร์ที่ลบจะอยู่ที่นี่ ลูกค้าจะไม่เห็นในประวัติแล้ว กด "กู้คืน" เพื่อเอากลับ หรือ "ลบถาวร" เพื่อลบออกจาก database (กู้คืนไม่ได้)</div>
         <div class="card" style="overflow-x:auto"><div id="adm-trash-table"></div></div>
       </div>
-      <div class="admin-section" id="adm-orders"><div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between">จัดการออเดอร์<button hidden onclick="debugFetchOrders()" style="font-size:12px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--mono)">🔍 ดู raw API</button></div><div id="adm-orders-table"></div></div>
+      <div class="admin-section" id="adm-orders"><div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between">จัดการออเดอร์<button hidden onclick="debugFetchOrders()" style="font-size:12px;padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--mono)"><i class="ic ic-search" aria-hidden="true"></i> ดู raw API</button></div><div id="adm-orders-table"></div></div>
       <div class="admin-section" id="adm-coupons">
         <div class="admin-section-title">จัดการ Coupon</div>
         <div class="card" style="margin-bottom:1rem"><div class="card-header">เพิ่ม Coupon</div><div style="padding:1.25rem"><div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end"><div class="fg" style="margin:0"><label>รหัส</label><input type="text" id="new-coupon-code" placeholder="SAVE20" style="text-transform:uppercase"></div><div class="fg" style="margin:0"><label>ส่วนลด</label><input type="number" id="new-coupon-val" placeholder="20"></div><div class="fg" style="margin:0"><label>ประเภท</label><select id="new-coupon-type"><option value="percent">%</option><option value="fixed">฿</option></select></div><button class="btn btn-primary" onclick="addCoupon()">เพิ่ม</button></div></div></div>

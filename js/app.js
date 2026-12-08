@@ -156,7 +156,7 @@ function uploadPendingModels(){
 async function waitForUploads(statusEl){
   const t0=Date.now();
   while(models.some(m=>m.uploading)&&Date.now()-t0<90000){
-    if(statusEl) statusEl.textContent='⏳ กำลังอัปโหลดไฟล์โมเดล รอสักครู่...';
+    if(statusEl) statusEl.textContent='กำลังอัปโหลดไฟล์โมเดล รอสักครู่...';
     await new Promise(r=>setTimeout(r,500));
   }
 }
@@ -379,9 +379,9 @@ async function debugFetchOrders(){
   el.innerHTML='<div style="padding:12px;font-family:var(--mono);font-size:12px;color:var(--muted)">กำลัง fetch /orders ...</div>';
   try{
     const data=await apiCall('GET','/orders');
-    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--green);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto">✅ response (${Array.isArray(data)?data.length+' items':'not array'}):\n${esc(JSON.stringify(data,null,2).slice(0,3000))}</div>`;
+    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--green);white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto"><i class="ic ic-check" aria-hidden="true"></i> response (${Array.isArray(data)?data.length+' items':'not array'}):\n${esc(JSON.stringify(data,null,2).slice(0,3000))}</div>`;
   }catch(e){
-    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--red);white-space:pre-wrap">❌ Error: ${esc(e.message)}</div>`;
+    el.innerHTML=`<div style="padding:12px;background:var(--surface);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--red);white-space:pre-wrap"><i class="ic ic-xcircle" aria-hidden="true"></i> Error: ${esc(e.message)}</div>`;
   }
 }
 
@@ -471,7 +471,7 @@ let orig={x:0,y:0,z:0};
 let S={x:0,y:0,z:0,sx:1,sy:1,sz:1,locked:true,mat:1.50,matName:'PLA',tech:'fdm',pattern:'Grid',color:'ขาว',qty:1,infill:25,ql:1.0,layerVal:0.16,support:true};
 
 function toggleDim(){const b=document.getElementById('dim-body'),c=document.getElementById('dim-chev');const h=b.style.display==='none';b.style.display=h?'':'none';c.textContent=h?'▼':'▶';}
-function toggleLock(){S.locked=!S.locked;document.getElementById('lock-btn').classList.toggle('on',S.locked);}
+function toggleLock(){S.locked=!S.locked;const lb=document.getElementById('lock-btn');lb.classList.toggle('on',S.locked);lb.setAttribute('aria-pressed',String(S.locked));}
 function syncDim(){
   ['x','y','z'].forEach(a=>{document.getElementById('s'+a).value=S[a].toFixed(3);document.getElementById('sc'+a).value=S['s'+a].toFixed(3);});
   if(meshObj)meshObj.scale.set(S.sx,S.sz,S.sy);
@@ -702,7 +702,7 @@ function updateOrderTotal(){
       const price=m.sliceResult?Math.round(m.sliceResult.weight_g*matRate+m.sliceResult.print_time_hrs*tRate)*m.qty:calcModelPrice(m)||'—';
       return `<div style="background:var(--surface);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px">
         <div style="font-weight:700;color:var(--text);margin-bottom:4px;display:flex;justify-content:space-between">
-          <span>📄 ${esc(m.name)}</span>
+          <span><i class="ic ic-file" aria-hidden="true"></i> ${esc(m.name)}</span>
           <span style="color:var(--orange)">฿${price}</span>
         </div>
         <div style="color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:1px 12px">
@@ -728,6 +728,9 @@ function openOrderModal(){
   if(!currentUser){ requireLogin('เข้าสู่ระบบด้วย Google เพื่อสั่งพิมพ์ — โมเดลและราคาที่คำนวณไว้ยังอยู่ครบ', openOrderModal); return; }
   document.getElementById('order-modal').classList.add('on');
   document.getElementById('order-modal-body').style.display='block';
+  window._modalOpener=document.activeElement;
+  document.getElementById('order-modal').setAttribute('role','dialog'); document.getElementById('order-modal').setAttribute('aria-modal','true');
+  setTimeout(()=>document.querySelector('#order-modal .modal-close')?.focus(),50);
   document.getElementById('order-success').style.display='none';
   renderAddrs();
   updateOrderTotal();
@@ -740,7 +743,20 @@ function openOrderModal(){
   const qtyEl=document.getElementById('cs-qty');
   if(qtyEl) qtyEl.textContent=totalQty;
 }
-function closeOrderModal(){document.getElementById('order-modal').classList.remove('on');}
+function closeOrderModal(){document.getElementById('order-modal').classList.remove('on');
+  // คืนโฟกัสไปที่ปุ่มที่เปิด modal
+  if(window._modalOpener&&document.contains(window._modalOpener)) window._modalOpener.focus(); window._modalOpener=null;}
+// modal: Esc ปิด, Tab วนอยู่ใน modal
+document.addEventListener('keydown',e=>{
+  const mb=document.getElementById('order-modal'); if(!mb||!mb.classList.contains('on')) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeOrderModal(); return; }
+  if(e.key==='Tab'){
+    const f=[...mb.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);
+    if(!f.length) return; const first=f[0], last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
 async function submitOrder(){
   if(!currentUser){alert('กรุณาเข้าสู่ระบบก่อนสั่งซื้อ');gotoLogin();return;}
   const n=document.getElementById('o-name').value.trim(),p=document.getElementById('o-phone').value.trim().replace(/\D/g,'');
@@ -920,7 +936,7 @@ async function saveQuote(){
 /* ============ HISTORY ============ */
 const STATUS_LABEL={pending:'รอยืนยัน',confirmed:'ยืนยันแล้ว',printing:'กำลังพิมพ์',qc:'QC',shipped:'จัดส่งแล้ว',done:'รับแล้ว'};
 const STATUS_STEPS=['pending','confirmed','printing','qc','shipped','done'];
-const STATUS_ICONS={pending:'📋',confirmed:'✅',printing:'🖨️',qc:'🔍',shipped:'🚚',done:'⭐'};
+const STATUS_ICONS={pending:'<i class="ic ic-clipboard" aria-hidden="true"></i>',confirmed:'<i class="ic ic-check" aria-hidden="true"></i>',printing:'<i class="ic ic-printer" aria-hidden="true"></i>',qc:'<i class="ic ic-search" aria-hidden="true"></i>',shipped:'<i class="ic ic-truck" aria-hidden="true"></i>',done:'<i class="ic ic-star" aria-hidden="true"></i>'};
 function filterOrders(f,el){orderFilter=f;document.querySelectorAll('.hf-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderOrders();}
 async function renderOrders(){
   const el=document.getElementById('orders-table');
@@ -948,7 +964,7 @@ async function renderOrders(){
     }
   }
   const filtered=orderFilter==='all'?orders:orders.filter(o=>STATUS_STEPS[o.statusIdx]===orderFilter);
-  if(!filtered.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3">📦</div><div>ยังไม่มีคำสั่งซื้อ</div></div>';return;}
+  if(!filtered.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3"><i class="ic ic-package" aria-hidden="true"></i></div><div>ยังไม่มีคำสั่งซื้อ</div></div>';return;}
   el.innerHTML=`<table class="hist-table"><thead><tr>
     <th>เลขที่</th><th>วันที่</th><th>ไฟล์</th><th>วัสดุ</th><th>ขนาด</th><th>ราคา</th><th>สถานะ</th>
   </tr></thead><tbody>${filtered.map((o,i)=>{
@@ -971,7 +987,7 @@ async function renderOrders(){
     // per-file details
     const fileDetails=(o.perFileDetails&&o.perFileDetails.length>0)?o.perFileDetails.map(f=>`
       <div style="background:var(--surface);border-radius:8px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border)">
-        <div style="font-weight:700;color:var(--orange);margin-bottom:6px">📄 ${esc(f.name)} <span style="color:var(--text);font-weight:400">× ${esc(f.qty)} ชิ้น</span></div>
+        <div style="font-weight:700;color:var(--orange);margin-bottom:6px"><i class="ic ic-file" aria-hidden="true"></i> ${esc(f.name)} <span style="color:var(--text);font-weight:400">× ${esc(f.qty)} ชิ้น</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:12px;color:var(--muted)">
           <div>เทค: <span style="color:var(--text)">${esc(f.tech||'—')}</span></div>
           <div>วัสดุ: <span style="color:var(--text)">${esc(f.material||'—')}</span></div>
@@ -997,7 +1013,7 @@ async function renderOrders(){
       <td colspan="7" style="background:var(--card);padding:16px;border-bottom:1px solid var(--border)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
           <div>
-            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)">📦 รายละเอียดงาน</div>
+            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)"><i class="ic ic-package" aria-hidden="true"></i> รายละเอียดงาน</div>
             ${fileDetails}
             <div style="margin-top:8px;font-size:12px;color:var(--muted)">
               ${o.note?`<div>หมายเหตุ: <span style="color:var(--text)">${esc(o.note)}</span></div>`:''}
@@ -1006,7 +1022,7 @@ async function renderOrders(){
               <div style="margin-top:4px;font-size:14px;font-weight:700;color:var(--text)">รวมทั้งหมด: <span style="color:var(--orange)">฿${esc(o.price)}</span></div>
               ${o.trackingNumber?`
                 <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--green)">
-                  <div style="font-size:12px;color:var(--muted);margin-bottom:4px">🚚 เลขพัสดุ</div>
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:4px"><i class="ic ic-truck" aria-hidden="true"></i> เลขพัสดุ</div>
                   <div style="font-size:16px;font-weight:700;font-family:var(--mono);color:var(--green);letter-spacing:1px">${esc(o.trackingNumber)}</div>
                   <div style="font-size:12px;color:var(--muted);margin-top:4px">นำเลขนี้ไปตรวจสอบสถานะพัสดุได้เลยครับ</div>
                 </div>
@@ -1014,7 +1030,7 @@ async function renderOrders(){
             </div>
           </div>
           <div>
-            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)">🚀 สถานะ order</div>
+            <div style="font-weight:700;margin-bottom:10px;color:var(--orange)"><i class="ic ic-activity" aria-hidden="true"></i> สถานะ order</div>
             ${timeline}
           </div>
         </div>
@@ -1047,7 +1063,7 @@ async function renderQuotes(){
     const saved=localStorage.getItem('p3d_quotes');
     if(saved) try{ quotes=JSON.parse(saved); }catch(_){}
   }
-  if(!quotes.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3">📋</div><div>ยังไม่มีใบเสนอราคา</div></div>';return;}
+  if(!quotes.length){el.innerHTML='<div class="empty-state"><div style="font-size:40px;opacity:.3"><i class="ic ic-clipboard" aria-hidden="true"></i></div><div>ยังไม่มีใบเสนอราคา</div></div>';return;}
   el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ไฟล์</th><th>วัสดุ</th><th>ขนาด</th><th>จำนวน</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${quotes.map(q=>`<tr>
     <td style="font-family:var(--mono);font-size:12px">${esc(q.id)}</td>
     <td>${esc(q.date)}</td>
@@ -1087,8 +1103,8 @@ function renderAdminOrders(){
       date: o.date||new Date(o.createdAt).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+' '+new Date(o.createdAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
       statusIdx: Math.max(0,STATUS_STEPS.indexOf(o.status))
     }));
-    const dbg=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px;padding:6px 10px;background:var(--surface);border-radius:6px;font-family:var(--mono)">📊 ออเดอร์ทั้งหมด: ${adminOrders.length} รายการ</div>`;
-    if(!adminOrders.length){el.innerHTML=dbg+'<div class="empty-state">📦 ยังไม่มีออเดอร์</div>';return;}
+    const dbg=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px;padding:6px 10px;background:var(--surface);border-radius:6px;font-family:var(--mono)"><i class="ic ic-chart" aria-hidden="true"></i> ออเดอร์ทั้งหมด: ${adminOrders.length} รายการ</div>`;
+    if(!adminOrders.length){el.innerHTML=dbg+'<div class="empty-state"><i class="ic ic-package" aria-hidden="true"></i> ยังไม่มีออเดอร์</div>';return;}
     el.innerHTML=dbg+`<table class="hist-table"><thead><tr>
       <th>เลขที่</th><th>ลูกค้า</th><th>ไฟล์/งาน</th><th>ราคา</th><th>สถานะ</th><th>อัปเดต</th>
     </tr></thead><tbody>${adminOrders.map((o,i)=>`
@@ -1101,24 +1117,24 @@ function renderAdminOrders(){
         </td>
         <td style="font-size:12px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.files||o.file||'—')}</td>
         <td style="color:var(--orange);font-weight:600">฿${esc(o.price)}${priceFlag(o)}</td>
-        <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:12px;color:#22c55e">🧾</span>':o.status==='pending'?'<span style="margin-left:6px;font-size:12px;color:var(--muted)">⏳</span>':''}</td>
+        <td><span class="badge ${STATUS_STEPS[o.statusIdx]}">${STATUS_LABEL[STATUS_STEPS[o.statusIdx]]}</span>${o.slipUrl?'<span style="margin-left:6px;font-size:12px;color:#22c55e"><i class="ic ic-receipt" aria-hidden="true"></i></span>':o.status==='pending'?'<span style="margin-left:6px;font-size:12px;color:var(--muted)"><i class="ic ic-hourglass" aria-hidden="true"></i></span>':''}</td>
         <td>${o.statusIdx<STATUS_STEPS.length-1
           ?`<button class="order-action-btn" onclick="event.stopPropagation();advanceAdminOrder('${esc(o._id)}',${o.statusIdx},this)">→ ${STATUS_LABEL[STATUS_STEPS[o.statusIdx+1]]}</button>`
           :'<span style="color:var(--green);font-size:12px">เสร็จสิ้น</span>'}
-          <button class="order-del-btn" title="ย้ายไปถังขยะ" aria-label="ลบออเดอร์" onclick="event.stopPropagation();trashOrder('${esc(o._id)}','${esc(o.id||o.orderId)}',this)">🗑</button></td>
+          <button class="order-del-btn" title="ย้ายไปถังขยะ" aria-label="ลบออเดอร์" onclick="event.stopPropagation();trashOrder('${esc(o._id)}','${esc(o.id||o.orderId)}',this)"><i class="ic ic-trash" aria-hidden="true"></i></button></td>
       </tr>
       <tr id="od-${i}" style="display:none">
         <td colspan="6" style="background:var(--card);padding:16px;border-bottom:1px solid var(--border)">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
             <div>
-              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)">📦 รายละเอียดงาน</div>
+              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)"><i class="ic ic-package" aria-hidden="true"></i> รายละเอียดงาน</div>
               <div style="display:flex;flex-direction:column;gap:4px;color:var(--muted)">
                 <div>ไฟล์: <span style="color:var(--text)">${esc(o.files||o.file||'—')}</span></div>
                 ${(o.perFileDetails&&o.perFileDetails.length>1)?`
                   <div style="margin-top:8px;font-weight:600;color:var(--text)">รายละเอียดแต่ละไฟล์:</div>
                   ${o.perFileDetails.map(f=>`
                     <div style="margin-top:6px;padding:8px;background:var(--surface);border-radius:6px;border:1px solid var(--border)">
-                      <div style="font-weight:600;color:var(--orange);margin-bottom:4px">📄 ${esc(f.name)}</div>
+                      <div style="font-weight:600;color:var(--orange);margin-bottom:4px"><i class="ic ic-file" aria-hidden="true"></i> ${esc(f.name)}</div>
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:12px">
                         <div>เทค: <span style="color:var(--text)">${esc(f.tech)}</span></div>
                         <div>จำนวน: <span style="color:var(--text)">${esc(f.qty)} ชิ้น</span></div>
@@ -1129,7 +1145,7 @@ function renderAdminOrders(){
                         <div>ขนาด: <span style="color:var(--text)">${esc(f.size)}</span></div>
                         <div>ราคา: <span style="color:var(--orange);font-weight:600">฿${esc(f.price)}</span></div>
                       </div>
-                      ${safeUrl(f.url)?`<a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}" style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;margin-top:6px">⬇ ดาวน์โหลด</a>`:'<div style="font-size:12px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด</div>'}
+                      ${safeUrl(f.url)?`<a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}" style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;margin-top:6px"><i class="ic ic-download" aria-hidden="true"></i> ดาวน์โหลด</a>`:'<div style="font-size:12px;color:var(--muted);margin-top:4px">⚠ ไม่มีลิงก์ดาวน์โหลด</div>'}
                     </div>
                   `).join('')}
                 `:`
@@ -1137,7 +1153,7 @@ function renderAdminOrders(){
                     <div style="margin-top:4px">
                       <a href="${safeUrl(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}"
                         style="display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none">
-                        ⬇ ${esc(f.name)}
+                        <i class="ic ic-download" aria-hidden="true"></i> ${esc(f.name)}
                       </a>
                     </div>
                   `).join('')}
@@ -1154,7 +1170,7 @@ function renderAdminOrders(){
               </div>
             </div>
             <div>
-              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)">🚚 ที่อยู่จัดส่ง</div>
+              <div style="font-weight:700;margin-bottom:8px;color:var(--orange)"><i class="ic ic-truck" aria-hidden="true"></i> ที่อยู่จัดส่ง</div>
               <div style="display:flex;flex-direction:column;gap:4px;color:var(--muted)">
                 <div>ชื่อ: <span style="color:var(--text);font-weight:600">${esc(o.name||'—')}</span></div>
                 <div>เบอร์: <span style="color:var(--text)">${esc(o.phone||'—')}</span></div>
@@ -1164,7 +1180,7 @@ function renderAdminOrders(){
                 <div>วิธีส่ง: <span style="color:var(--text)">${esc(o.shippingMethod||'—')}</span>${o.shipping>0?` <span style="color:var(--orange)">(+฿${esc(o.shipping)})</span>`:' <span style="color:var(--green)">(ฟรี)</span>'}</div>
                 <div>ราคารวม: <span style="color:var(--orange);font-weight:700;font-size:15px">฿${esc(o.price)}</span>${priceFlag(o,true)}</div>
                 <div style="margin-top:10px">
-                  <div style="font-weight:600;margin-bottom:6px;font-size:13px">🚚 เลขพัสดุ</div>
+                  <div style="font-weight:600;margin-bottom:6px;font-size:13px"><i class="ic ic-truck" aria-hidden="true"></i> เลขพัสดุ</div>
                   <div style="display:flex;gap:8px;align-items:center">
                     <input id="tracking-${esc(o._id)}" type="text" value="${esc(o.trackingNumber||'')}" placeholder="กรอกเลขพัสดุ" 
                       style="flex:1;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px">
@@ -1177,7 +1193,7 @@ function renderAdminOrders(){
                 </div>
               </div>
               ${(o.slipUrl)?`
-                <div style="margin-top:12px;font-weight:700;color:var(--text)">🧾 สลิปการโอนเงิน</div>
+                <div style="margin-top:12px;font-weight:700;color:var(--text)"><i class="ic ic-receipt" aria-hidden="true"></i> สลิปการโอนเงิน</div>
                 <div style="margin-top:6px">
                   <a href="${safeUrl(o.slipUrl)}" target="_blank" rel="noopener">
                     <img src="${safeUrl(o.slipUrl)}" alt="สลิปการโอนเงิน" style="max-width:100%;max-height:180px;border-radius:8px;border:2px solid var(--orange);cursor:pointer">
@@ -1189,7 +1205,7 @@ function renderAdminOrders(){
                     ✓ ยืนยันการชำระเงิน → เริ่มพิมพ์
                   </button>
                 `:'<div style="margin-top:8px;color:#22c55e;font-size:13px;font-weight:600">✓ ยืนยันการชำระแล้ว</div>'}
-              `:`<div style="margin-top:10px;font-size:12px;color:var(--muted);padding:8px;background:var(--surface);border-radius:6px;border:1px dashed var(--border)">⏳ รอลูกค้าส่งสลิป</div>`}
+              `:`<div style="margin-top:10px;font-size:12px;color:var(--muted);padding:8px;background:var(--surface);border-radius:6px;border:1px dashed var(--border)"><i class="ic ic-hourglass" aria-hidden="true"></i> รอลูกค้าส่งสลิป</div>`}
             </div>
           </div>
         </td>
@@ -1223,7 +1239,7 @@ async function renderTrash(){
   catch(e){ el.innerHTML=`<div class="empty-state" style="color:var(--red)">⚠ โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
   const c=document.getElementById('trash-count'); if(c) c.textContent=trashOrders.length?trashOrders.length:'';
   document.getElementById('empty-trash-btn').style.display=trashOrders.length?'inline-flex':'none';
-  if(!trashOrders.length){ el.innerHTML='<div class="empty-state"><div style="font-size:36px;opacity:.3">🗑️</div><div>ถังขยะว่าง</div></div>'; return; }
+  if(!trashOrders.length){ el.innerHTML='<div class="empty-state"><div style="font-size:36px;opacity:.3"><i class="ic ic-trash" aria-hidden="true"></i></div><div>ถังขยะว่าง</div></div>'; return; }
   const fmt=d=>d?new Date(d).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
   el.innerHTML=`<table class="hist-table"><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>ราคา</th><th>ลบเมื่อ</th><th></th></tr></thead><tbody>${trashOrders.map(o=>`
     <tr>
@@ -1469,13 +1485,13 @@ let isSlicing=false; // lock — ป้องกัน estimate ซ้อนก�
 async function doEstimate(){
   // ถ้ากำลัง slice อยู่ → แสดงแจ้งเตือนและหยุด
   if(isSlicing){
-    showSliceStatus('⏳ กำลังประเมินอยู่ รอให้เสร็จก่อน','error');
+    showSliceStatus('กำลังประเมินอยู่ รอให้เสร็จก่อน','error');
     return;
   }
   // ใช้ไฟล์ของโมเดลที่เลือกอยู่เสมอ (เดิมถ้าเป็น STEP/3MF จะเผลอส่ง STL ไฟล์ก่อนหน้าไปคิดราคา)
   const am=models.find(x=>x.id===activeModelId);
   if(am){
-    if(am.converting){showSliceStatus('⏳ กำลังแปลงไฟล์ STEP รอสักครู่','error');return;}
+    if(am.converting){showSliceStatus('กำลังเตรียมโมเดล รอสักครู่','error');return;}
     currentFile=am.file;
     window._origSTLBuffer=window._allSTLBuffers[am.id]||null;
   }
@@ -1636,9 +1652,6 @@ window.addEventListener('load',()=>{
 
   // restore session ถ้ามี token เก่า
   initAuth();
-  document.getElementById('hero-how-btn').addEventListener('click',()=>{
-    document.getElementById('how-section').scrollIntoView({behavior:'smooth'});
-  });
   const faqCta=document.getElementById('faq-cta-btn');
   if(faqCta)faqCta.addEventListener('click',()=>document.getElementById('hero-start-btn').click());
 });
@@ -1668,7 +1681,11 @@ function addModels(files){
       // per-model settings — copy จาก global S ตอนสร้าง
       settings:{tech:S.tech,mat:S.mat,matName:S.matName,color:S.color,infill:S.infill,layerVal:S.layerVal,ql:S.ql,support:S.support}};
     models.push(m);
+    renderModelsList();
+    document.getElementById('upload-area').style.display='none';
+    setViewerStatus(`กำลังอ่านไฟล์ “${f.name}”`,'busy',`${(f.size/1048576).toFixed(1)} MB`);
     const r=new FileReader();
+    r.onerror=()=>{ m.convertError=true; renderModelsList(); hideViewerStatus(); showSliceStatus('⚠ อ่านไฟล์ไม่สำเร็จ ลองอัปโหลดใหม่','error'); };
     r.onload=ev=>{
       // STL only สำหรับ viewer และ slicer
       const lower=f.name.toLowerCase();
@@ -1692,12 +1709,27 @@ function addModels(files){
         m.nonManifold=dv.getUint32(80,true)<4;
         document.getElementById('upload-area').style.display='none';
         if(!activeModelId) setActiveModel(id);
-        else renderModelsList();
+        else { renderModelsList(); hideViewerStatus(); }
+      } else if(lower.endsWith('.3mf')){
+        // 3MF → อ่าน mesh ในเบราว์เซอร์ (zip + XML) เพื่อพรีวิว แสดงขนาดจริง และส่งไปคำนวณราคา
+        m.converting=true; renderModelsList();
+        threeMfToSTL(ev.target.result,f.name).then(stl=>{
+          window._allSTLBuffers[id]=stl;
+          m.converting=false;
+          if(!activeModelId||activeModelId===id) setActiveModel(id); else { renderModelsList(); hideViewerStatus(); }
+          showSliceStatus('โหลดไฟล์ 3MF แล้ว — เลือกวัสดุ/สี แล้วกด “คำนวณราคา”','info');
+        }).catch(err=>{
+          console.error('[3MF]',err);
+          // พรีวิวไม่ได้ → ยังส่งไฟล์ 3MF ตรงไปคำนวณราคาได้เหมือนเดิม
+          m.converting=false; m.noPreview=true;
+          if(!activeModelId){ activeModelId=id; m.active=true; }
+          renderModelsList(); hideViewerStatus();
+          showSliceStatus('พรีวิวไฟล์ 3MF นี้ไม่ได้ แต่ยังกด “คำนวณราคา” ได้ตามปกติ','info');
+        });
       } else {
-        // STEP/3MF — ไม่มี viewer แต่เก็บไว้ในระบบ
-        document.getElementById('upload-area').style.display='none';
+        // OBJ — ไม่มี viewer แต่เก็บไว้ในระบบ
         if(!activeModelId){ activeModelId=id; m.active=true; }
-        renderModelsList();
+        renderModelsList(); hideViewerStatus();
       }
       // upload ไป Cloudinary ใน background
       uploadFileToCloud(m);
@@ -1799,6 +1831,84 @@ async function stepToSTL(arrayBuffer,fname=''){
       const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
       let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
       dv.setFloat32(off,nx/l,true);dv.setFloat32(off+4,ny/l,true);dv.setFloat32(off+8,nz/l,true);off+=12;
+      for(const v of [a,b,c]){dv.setFloat32(off,P[v],true);dv.setFloat32(off+4,P[v+1],true);dv.setFloat32(off+8,P[v+2],true);off+=12;}
+      off+=2;
+    }
+  }
+  return buf;
+}
+
+/* ============ 3MF → STL (fflate unzip + อ่าน XML) ============ */
+const FFLATE_URL='https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js';
+let _fflatePromise=null;
+function loadFflate(){
+  if(window.fflate) return Promise.resolve(window.fflate);
+  if(!_fflatePromise) _fflatePromise=new Promise((res,rej)=>{const s=document.createElement('script');s.src=FFLATE_URL;s.onload=()=>res(window.fflate);s.onerror=()=>{_fflatePromise=null;rej(new Error('โหลดตัวอ่าน 3MF ไม่สำเร็จ'));};document.head.appendChild(s);});
+  return _fflatePromise;
+}
+async function threeMfToSTL(arrayBuffer,fname=''){
+  setViewerStatus(`กำลังอ่านไฟล์ 3MF “${fname}”`,'busy',`${(arrayBuffer.byteLength/1048576).toFixed(1)} MB — ไฟล์ใหญ่อาจใช้เวลาสักครู่`);
+  const fflate=await loadFflate();
+  await nextPaint();
+  const files=fflate.unzipSync(new Uint8Array(arrayBuffer),{filter:f=>/\.model$/i.test(f.name)||/\.rels$/i.test(f.name)});
+  const dec=new TextDecoder();
+  const norm=pth=>String(pth||'').replace(/^\//,'');
+  // หาไฟล์ model หลักจาก _rels/.rels (ปกติ 3D/3dmodel.model)
+  let main='3D/3dmodel.model';
+  if(files['_rels/.rels']){const m=dec.decode(files['_rels/.rels']).match(/Target="([^"]+\.model)"/i); if(m) main=norm(m[1]);}
+  if(!files[main]){ main=Object.keys(files).find(k=>/\.model$/i.test(k)); if(!main) throw new Error('ไม่พบโมเดลในไฟล์ 3MF'); }
+  const docs={}; const parser=new DOMParser();
+  const getDoc=pth=>{pth=norm(pth); if(!docs[pth]){ if(!files[pth]) throw new Error('ไม่พบ '+pth); docs[pth]=parser.parseFromString(dec.decode(files[pth]),'application/xml'); } return docs[pth]; };
+  const mainDoc=getDoc(main);
+  const unit=(mainDoc.documentElement.getAttribute('unit')||'millimeter').toLowerCase();
+  const U={micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000}[unit]||1;
+  const I=[1,0,0,0,1,0,0,0,1,0,0,0];
+  const parseT=t=>{if(!t)return I;const v=t.trim().split(/\s+/).map(Number);return v.length===12&&v.every(Number.isFinite)?v:I;};
+  // ต่อ transform: ใช้ a ก่อน แล้วตามด้วย b  (3MF: p' = p·M, M แบบแถว 4×3)
+  const mul=(a,b)=>[
+    a[0]*b[0]+a[1]*b[3]+a[2]*b[6], a[0]*b[1]+a[1]*b[4]+a[2]*b[7], a[0]*b[2]+a[1]*b[5]+a[2]*b[8],
+    a[3]*b[0]+a[4]*b[3]+a[5]*b[6], a[3]*b[1]+a[4]*b[4]+a[5]*b[7], a[3]*b[2]+a[4]*b[5]+a[5]*b[8],
+    a[6]*b[0]+a[7]*b[3]+a[8]*b[6], a[6]*b[1]+a[7]*b[4]+a[8]*b[7], a[6]*b[2]+a[7]*b[5]+a[8]*b[8],
+    a[9]*b[0]+a[10]*b[3]+a[11]*b[6]+b[9], a[9]*b[1]+a[10]*b[4]+a[11]*b[7]+b[10], a[9]*b[2]+a[10]*b[5]+a[11]*b[8]+b[11]];
+  const objIndex={};
+  const findObj=(pth,oid)=>{pth=norm(pth);const key=pth+'#'+oid; if(key in objIndex) return objIndex[key];
+    const doc=getDoc(pth); const o=[...doc.getElementsByTagName('object')].find(x=>x.getAttribute('id')===String(oid)); objIndex[key]=o||null; return o; };
+  const tris=[]; let triCount=0;
+  const emit=(pth,oid,T,depth)=>{
+    if(depth>16) return;
+    const o=findObj(pth,oid); if(!o) return;
+    const mesh=o.getElementsByTagName('mesh')[0];
+    if(mesh){
+      const vs=mesh.getElementsByTagName('vertex'), ts=mesh.getElementsByTagName('triangle');
+      const P=new Float32Array(vs.length*3);
+      for(let i=0;i<vs.length;i++){const v=vs[i],x=+v.getAttribute('x'),y=+v.getAttribute('y'),z=+v.getAttribute('z');
+        P[i*3]=(x*T[0]+y*T[3]+z*T[6]+T[9])*U; P[i*3+1]=(x*T[1]+y*T[4]+z*T[7]+T[10])*U; P[i*3+2]=(x*T[2]+y*T[5]+z*T[8]+T[11])*U;}
+      const Ix=new Uint32Array(ts.length*3);
+      for(let i=0;i<ts.length;i++){const t=ts[i];Ix[i*3]=+t.getAttribute('v1');Ix[i*3+1]=+t.getAttribute('v2');Ix[i*3+2]=+t.getAttribute('v3');}
+      tris.push([P,Ix]); triCount+=ts.length;
+    }
+    const comps=o.getElementsByTagName('component');
+    for(const c of comps){
+      if(c.parentNode&&c.parentNode.parentNode!==o) continue;
+      const cp=c.getAttribute('p:path')||c.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06','path')||pth;
+      emit(cp,c.getAttribute('objectid'),mul(parseT(c.getAttribute('transform')),T),depth+1);
+    }
+  };
+  const items=[...mainDoc.getElementsByTagName('item')];
+  if(!items.length) throw new Error('ไฟล์ 3MF ไม่มีชิ้นงาน');
+  for(const it of items){
+    if(it.getAttribute('printable')==='0') continue;
+    const ip=it.getAttribute('p:path')||main;
+    emit(ip,it.getAttribute('objectid'),parseT(it.getAttribute('transform')),0);
+  }
+  if(!triCount) throw new Error('ไม่พบรูปทรงในไฟล์ 3MF');
+  setViewerStatus('กำลังสร้างพรีวิว 3D','busy'); await nextPaint();
+  const buf=new ArrayBuffer(84+triCount*50), dv=new DataView(buf); dv.setUint32(80,triCount,true);
+  let off=84;
+  for(const [P,Ix] of tris){
+    for(let t=0;t<Ix.length;t+=3){
+      const a=Ix[t]*3,b=Ix[t+1]*3,c=Ix[t+2]*3;
+      off+=12; // normal = 0 (viewer คำนวณเอง)
       for(const v of [a,b,c]){dv.setFloat32(off,P[v],true);dv.setFloat32(off+4,P[v+1],true);dv.setFloat32(off+8,P[v+2],true);off+=12;}
       off+=2;
     }
@@ -1985,8 +2095,8 @@ function renderModelsList(){
   list.innerHTML=models.map(m=>{
     const p=calcModelPrice(m);
     const badge=m.sliceResult
-      ?`<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">฿${p}</span>`
-      :`<span class="mp-tag" style="background:rgba(136,136,160,.1);color:var(--muted)">ยังไม่คำนวณ</span>`;
+      ?`<span class="mp-tag mp-tag-ok">฿${p}</span>`
+      :`<span class="mp-tag mp-tag-muted">ยังไม่คำนวณ</span>`;
     const dim=isSlicing&&!m.active;
     return `<div class="mp-card${m.active?' active':''}" onclick="${dim?'':`setActiveModel('${m.id}')`}" style="${dim?'opacity:.55;cursor:not-allowed':''}">
       <div class="mp-card-top">
@@ -2001,10 +2111,11 @@ function renderModelsList(){
       <div class="mp-tags">
         <span class="mp-tag mp-tag-${(m.settings?.tech||S.tech)==='fdm'?'fdm':'sla'}">${(m.settings?.tech||S.tech).toUpperCase()}</span>
         ${m.nonManifold?'<span class="mp-tag mp-tag-warn" title="โมเดลอาจมีรูหรือผิวไม่ปิด">⚠ โมเดลอาจไม่สมบูรณ์</span>':''}
-        ${m.converting?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⚙ กำลังแปลง STEP</span>':''}
+        ${m.converting?'<span class="mp-tag mp-tag-info"><i class="ic ic-settings" aria-hidden="true"></i> กำลังเตรียมโมเดล</span>':''}
+        ${m.noPreview?'<span class="mp-tag mp-tag-muted" title="ไม่มีพรีวิว แต่คำนวณราคาได้">ไม่มีพรีวิว</span>':''}
         ${m.convertError?'<span class="mp-tag mp-tag-warn">⚠ เปิดไฟล์ไม่ได้</span>':''}
-        ${m.uploading?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⬆ กำลังอัปโหลด</span>':''}
-        ${m.fileUrl&&!m.uploading?'<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">☁ บันทึกแล้ว</span>':''}
+        ${m.uploading?'<span class="mp-tag mp-tag-info"><i class="ic ic-upload" aria-hidden="true"></i> กำลังอัปโหลด</span>':''}
+        ${m.fileUrl&&!m.uploading?'<span class="mp-tag mp-tag-ok"><i class="ic ic-cloud" aria-hidden="true"></i> บันทึกแล้ว</span>':''}
         ${badge}
         <div class="mp-qty" onclick="event.stopPropagation()">
           <button class="mp-qty-btn" onclick="changeQty('${m.id}',-1)">−</button>
@@ -2115,3 +2226,22 @@ function toggleTheme(){
   document.getElementById('user-menu')?.classList.remove('on');
 }
 syncThemeUI();
+
+
+/* ============ ปุ่ม "ดูวิธีใช้": เลื่อนลงแบบนุ่มนวลด้วยโค้ดเอง (ไม่พึ่ง smooth scroll ของเบราว์เซอร์) ============ */
+function scrollToSection(id){
+  const el=document.getElementById(id); if(!el) return;
+  const se=document.scrollingElement||document.documentElement;
+  const navH=(document.querySelector('.nav')?.offsetHeight)||0;
+  const target=Math.max(0,el.getBoundingClientRect().top+se.scrollTop-navH);
+  const start=se.scrollTop, dist=target-start;
+  const jump=()=>{ document.documentElement.style.scrollBehavior='auto'; se.scrollTop=target; window.scrollTo(0,target); document.documentElement.style.scrollBehavior=''; };
+  if(Math.abs(dist)<2||matchMedia('(prefers-reduced-motion: reduce)').matches){ jump(); return; }
+  document.documentElement.style.scrollBehavior='auto';
+  const t0=performance.now(), dur=550; let done=false;
+  const step=now=>{ if(done) return; const k=Math.min(1,(now-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    se.scrollTop=start+dist*e; if(k<1) requestAnimationFrame(step); else { done=true; document.documentElement.style.scrollBehavior=''; } };
+  requestAnimationFrame(step);
+  setTimeout(()=>{ if(!done){ done=true; jump(); } },dur+250); // กันกรณีเบราว์เซอร์ไม่วาดเฟรม
+}
+document.getElementById('hero-how-btn')?.addEventListener('click',e=>{e.preventDefault();scrollToSection('how-section');});
