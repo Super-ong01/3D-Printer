@@ -1475,7 +1475,7 @@ async function doEstimate(){
   // ใช้ไฟล์ของโมเดลที่เลือกอยู่เสมอ (เดิมถ้าเป็น STEP/3MF จะเผลอส่ง STL ไฟล์ก่อนหน้าไปคิดราคา)
   const am=models.find(x=>x.id===activeModelId);
   if(am){
-    if(am.converting){showSliceStatus('⏳ กำลังแปลงไฟล์ STEP รอสักครู่','error');return;}
+    if(am.converting){showSliceStatus('⏳ กำลังเตรียมโมเดล รอสักครู่','error');return;}
     currentFile=am.file;
     window._origSTLBuffer=window._allSTLBuffers[am.id]||null;
   }
@@ -1636,9 +1636,6 @@ window.addEventListener('load',()=>{
 
   // restore session ถ้ามี token เก่า
   initAuth();
-  document.getElementById('hero-how-btn').addEventListener('click',()=>{
-    document.getElementById('how-section').scrollIntoView({behavior:'smooth'});
-  });
   const faqCta=document.getElementById('faq-cta-btn');
   if(faqCta)faqCta.addEventListener('click',()=>document.getElementById('hero-start-btn').click());
 });
@@ -1668,7 +1665,11 @@ function addModels(files){
       // per-model settings — copy จาก global S ตอนสร้าง
       settings:{tech:S.tech,mat:S.mat,matName:S.matName,color:S.color,infill:S.infill,layerVal:S.layerVal,ql:S.ql,support:S.support}};
     models.push(m);
+    renderModelsList();
+    document.getElementById('upload-area').style.display='none';
+    setViewerStatus(`กำลังอ่านไฟล์ “${f.name}”`,'busy',`${(f.size/1048576).toFixed(1)} MB`);
     const r=new FileReader();
+    r.onerror=()=>{ m.convertError=true; renderModelsList(); hideViewerStatus(); showSliceStatus('⚠ อ่านไฟล์ไม่สำเร็จ ลองอัปโหลดใหม่','error'); };
     r.onload=ev=>{
       // STL only สำหรับ viewer และ slicer
       const lower=f.name.toLowerCase();
@@ -1692,12 +1693,27 @@ function addModels(files){
         m.nonManifold=dv.getUint32(80,true)<4;
         document.getElementById('upload-area').style.display='none';
         if(!activeModelId) setActiveModel(id);
-        else renderModelsList();
+        else { renderModelsList(); hideViewerStatus(); }
+      } else if(lower.endsWith('.3mf')){
+        // 3MF → อ่าน mesh ในเบราว์เซอร์ (zip + XML) เพื่อพรีวิว แสดงขนาดจริง และส่งไปคำนวณราคา
+        m.converting=true; renderModelsList();
+        threeMfToSTL(ev.target.result,f.name).then(stl=>{
+          window._allSTLBuffers[id]=stl;
+          m.converting=false;
+          if(!activeModelId||activeModelId===id) setActiveModel(id); else { renderModelsList(); hideViewerStatus(); }
+          showSliceStatus('โหลดไฟล์ 3MF แล้ว — เลือกวัสดุ/สี แล้วกด “คำนวณราคา”','info');
+        }).catch(err=>{
+          console.error('[3MF]',err);
+          // พรีวิวไม่ได้ → ยังส่งไฟล์ 3MF ตรงไปคำนวณราคาได้เหมือนเดิม
+          m.converting=false; m.noPreview=true;
+          if(!activeModelId){ activeModelId=id; m.active=true; }
+          renderModelsList(); hideViewerStatus();
+          showSliceStatus('พรีวิวไฟล์ 3MF นี้ไม่ได้ แต่ยังกด “คำนวณราคา” ได้ตามปกติ','info');
+        });
       } else {
-        // STEP/3MF — ไม่มี viewer แต่เก็บไว้ในระบบ
-        document.getElementById('upload-area').style.display='none';
+        // OBJ — ไม่มี viewer แต่เก็บไว้ในระบบ
         if(!activeModelId){ activeModelId=id; m.active=true; }
-        renderModelsList();
+        renderModelsList(); hideViewerStatus();
       }
       // upload ไป Cloudinary ใน background
       uploadFileToCloud(m);
@@ -1799,6 +1815,84 @@ async function stepToSTL(arrayBuffer,fname=''){
       const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
       let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
       dv.setFloat32(off,nx/l,true);dv.setFloat32(off+4,ny/l,true);dv.setFloat32(off+8,nz/l,true);off+=12;
+      for(const v of [a,b,c]){dv.setFloat32(off,P[v],true);dv.setFloat32(off+4,P[v+1],true);dv.setFloat32(off+8,P[v+2],true);off+=12;}
+      off+=2;
+    }
+  }
+  return buf;
+}
+
+/* ============ 3MF → STL (fflate unzip + อ่าน XML) ============ */
+const FFLATE_URL='https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js';
+let _fflatePromise=null;
+function loadFflate(){
+  if(window.fflate) return Promise.resolve(window.fflate);
+  if(!_fflatePromise) _fflatePromise=new Promise((res,rej)=>{const s=document.createElement('script');s.src=FFLATE_URL;s.onload=()=>res(window.fflate);s.onerror=()=>{_fflatePromise=null;rej(new Error('โหลดตัวอ่าน 3MF ไม่สำเร็จ'));};document.head.appendChild(s);});
+  return _fflatePromise;
+}
+async function threeMfToSTL(arrayBuffer,fname=''){
+  setViewerStatus(`กำลังอ่านไฟล์ 3MF “${fname}”`,'busy',`${(arrayBuffer.byteLength/1048576).toFixed(1)} MB — ไฟล์ใหญ่อาจใช้เวลาสักครู่`);
+  const fflate=await loadFflate();
+  await nextPaint();
+  const files=fflate.unzipSync(new Uint8Array(arrayBuffer),{filter:f=>/\.model$/i.test(f.name)||/\.rels$/i.test(f.name)});
+  const dec=new TextDecoder();
+  const norm=pth=>String(pth||'').replace(/^\//,'');
+  // หาไฟล์ model หลักจาก _rels/.rels (ปกติ 3D/3dmodel.model)
+  let main='3D/3dmodel.model';
+  if(files['_rels/.rels']){const m=dec.decode(files['_rels/.rels']).match(/Target="([^"]+\.model)"/i); if(m) main=norm(m[1]);}
+  if(!files[main]){ main=Object.keys(files).find(k=>/\.model$/i.test(k)); if(!main) throw new Error('ไม่พบโมเดลในไฟล์ 3MF'); }
+  const docs={}; const parser=new DOMParser();
+  const getDoc=pth=>{pth=norm(pth); if(!docs[pth]){ if(!files[pth]) throw new Error('ไม่พบ '+pth); docs[pth]=parser.parseFromString(dec.decode(files[pth]),'application/xml'); } return docs[pth]; };
+  const mainDoc=getDoc(main);
+  const unit=(mainDoc.documentElement.getAttribute('unit')||'millimeter').toLowerCase();
+  const U={micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000}[unit]||1;
+  const I=[1,0,0,0,1,0,0,0,1,0,0,0];
+  const parseT=t=>{if(!t)return I;const v=t.trim().split(/\s+/).map(Number);return v.length===12&&v.every(Number.isFinite)?v:I;};
+  // ต่อ transform: ใช้ a ก่อน แล้วตามด้วย b  (3MF: p' = p·M, M แบบแถว 4×3)
+  const mul=(a,b)=>[
+    a[0]*b[0]+a[1]*b[3]+a[2]*b[6], a[0]*b[1]+a[1]*b[4]+a[2]*b[7], a[0]*b[2]+a[1]*b[5]+a[2]*b[8],
+    a[3]*b[0]+a[4]*b[3]+a[5]*b[6], a[3]*b[1]+a[4]*b[4]+a[5]*b[7], a[3]*b[2]+a[4]*b[5]+a[5]*b[8],
+    a[6]*b[0]+a[7]*b[3]+a[8]*b[6], a[6]*b[1]+a[7]*b[4]+a[8]*b[7], a[6]*b[2]+a[7]*b[5]+a[8]*b[8],
+    a[9]*b[0]+a[10]*b[3]+a[11]*b[6]+b[9], a[9]*b[1]+a[10]*b[4]+a[11]*b[7]+b[10], a[9]*b[2]+a[10]*b[5]+a[11]*b[8]+b[11]];
+  const objIndex={};
+  const findObj=(pth,oid)=>{pth=norm(pth);const key=pth+'#'+oid; if(key in objIndex) return objIndex[key];
+    const doc=getDoc(pth); const o=[...doc.getElementsByTagName('object')].find(x=>x.getAttribute('id')===String(oid)); objIndex[key]=o||null; return o; };
+  const tris=[]; let triCount=0;
+  const emit=(pth,oid,T,depth)=>{
+    if(depth>16) return;
+    const o=findObj(pth,oid); if(!o) return;
+    const mesh=o.getElementsByTagName('mesh')[0];
+    if(mesh){
+      const vs=mesh.getElementsByTagName('vertex'), ts=mesh.getElementsByTagName('triangle');
+      const P=new Float32Array(vs.length*3);
+      for(let i=0;i<vs.length;i++){const v=vs[i],x=+v.getAttribute('x'),y=+v.getAttribute('y'),z=+v.getAttribute('z');
+        P[i*3]=(x*T[0]+y*T[3]+z*T[6]+T[9])*U; P[i*3+1]=(x*T[1]+y*T[4]+z*T[7]+T[10])*U; P[i*3+2]=(x*T[2]+y*T[5]+z*T[8]+T[11])*U;}
+      const Ix=new Uint32Array(ts.length*3);
+      for(let i=0;i<ts.length;i++){const t=ts[i];Ix[i*3]=+t.getAttribute('v1');Ix[i*3+1]=+t.getAttribute('v2');Ix[i*3+2]=+t.getAttribute('v3');}
+      tris.push([P,Ix]); triCount+=ts.length;
+    }
+    const comps=o.getElementsByTagName('component');
+    for(const c of comps){
+      if(c.parentNode&&c.parentNode.parentNode!==o) continue;
+      const cp=c.getAttribute('p:path')||c.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06','path')||pth;
+      emit(cp,c.getAttribute('objectid'),mul(parseT(c.getAttribute('transform')),T),depth+1);
+    }
+  };
+  const items=[...mainDoc.getElementsByTagName('item')];
+  if(!items.length) throw new Error('ไฟล์ 3MF ไม่มีชิ้นงาน');
+  for(const it of items){
+    if(it.getAttribute('printable')==='0') continue;
+    const ip=it.getAttribute('p:path')||main;
+    emit(ip,it.getAttribute('objectid'),parseT(it.getAttribute('transform')),0);
+  }
+  if(!triCount) throw new Error('ไม่พบรูปทรงในไฟล์ 3MF');
+  setViewerStatus('กำลังสร้างพรีวิว 3D','busy'); await nextPaint();
+  const buf=new ArrayBuffer(84+triCount*50), dv=new DataView(buf); dv.setUint32(80,triCount,true);
+  let off=84;
+  for(const [P,Ix] of tris){
+    for(let t=0;t<Ix.length;t+=3){
+      const a=Ix[t]*3,b=Ix[t+1]*3,c=Ix[t+2]*3;
+      off+=12; // normal = 0 (viewer คำนวณเอง)
       for(const v of [a,b,c]){dv.setFloat32(off,P[v],true);dv.setFloat32(off+4,P[v+1],true);dv.setFloat32(off+8,P[v+2],true);off+=12;}
       off+=2;
     }
@@ -2001,7 +2095,8 @@ function renderModelsList(){
       <div class="mp-tags">
         <span class="mp-tag mp-tag-${(m.settings?.tech||S.tech)==='fdm'?'fdm':'sla'}">${(m.settings?.tech||S.tech).toUpperCase()}</span>
         ${m.nonManifold?'<span class="mp-tag mp-tag-warn" title="โมเดลอาจมีรูหรือผิวไม่ปิด">⚠ โมเดลอาจไม่สมบูรณ์</span>':''}
-        ${m.converting?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⚙ กำลังแปลง STEP</span>':''}
+        ${m.converting?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#2563eb">⚙ กำลังเตรียมโมเดล</span>':''}
+        ${m.noPreview?'<span class="mp-tag" title="ไม่มีพรีวิว แต่คำนวณราคาได้">ไม่มีพรีวิว</span>':''}
         ${m.convertError?'<span class="mp-tag mp-tag-warn">⚠ เปิดไฟล์ไม่ได้</span>':''}
         ${m.uploading?'<span class="mp-tag" style="background:rgba(96,165,250,.15);color:#60a5fa">⬆ กำลังอัปโหลด</span>':''}
         ${m.fileUrl&&!m.uploading?'<span class="mp-tag" style="background:rgba(52,211,153,.15);color:#34d399">☁ บันทึกแล้ว</span>':''}
@@ -2115,3 +2210,22 @@ function toggleTheme(){
   document.getElementById('user-menu')?.classList.remove('on');
 }
 syncThemeUI();
+
+
+/* ============ ปุ่ม "ดูวิธีใช้": เลื่อนลงแบบนุ่มนวลด้วยโค้ดเอง (ไม่พึ่ง smooth scroll ของเบราว์เซอร์) ============ */
+function scrollToSection(id){
+  const el=document.getElementById(id); if(!el) return;
+  const se=document.scrollingElement||document.documentElement;
+  const navH=(document.querySelector('.nav')?.offsetHeight)||0;
+  const target=Math.max(0,el.getBoundingClientRect().top+se.scrollTop-navH);
+  const start=se.scrollTop, dist=target-start;
+  const jump=()=>{ document.documentElement.style.scrollBehavior='auto'; se.scrollTop=target; window.scrollTo(0,target); document.documentElement.style.scrollBehavior=''; };
+  if(Math.abs(dist)<2||matchMedia('(prefers-reduced-motion: reduce)').matches){ jump(); return; }
+  document.documentElement.style.scrollBehavior='auto';
+  const t0=performance.now(), dur=550; let done=false;
+  const step=now=>{ if(done) return; const k=Math.min(1,(now-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    se.scrollTop=start+dist*e; if(k<1) requestAnimationFrame(step); else { done=true; document.documentElement.style.scrollBehavior=''; } };
+  requestAnimationFrame(step);
+  setTimeout(()=>{ if(!done){ done=true; jump(); } },dur+250); // กันกรณีเบราว์เซอร์ไม่วาดเฟรม
+}
+document.getElementById('hero-how-btn')?.addEventListener('click',e=>{e.preventDefault();scrollToSection('how-section');});
