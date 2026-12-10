@@ -44,7 +44,8 @@ if (CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET) {
 
 // ===== CORS =====
 // ตั้ง ALLOWED_ORIGIN=https://print3dhub.net,https://www.print3dhub.net เพื่อจำกัดโดเมน (ค่าเริ่มต้น = ทุกโดเมน เหมือนเดิม)
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '*').split(',').map(s => s.trim()).filter(Boolean);
+// ค่าเริ่มต้น: รับเฉพาะเว็บของเราเอง (เดิม '*' = ทุกเว็บเรียก API นี้ได้) — ตั้ง ALLOWED_ORIGIN='*' ถ้าต้องการแบบเดิม
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || 'https://print3dhub.net,https://www.print3dhub.net,http://localhost:8765').split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
   origin: ALLOWED_ORIGINS.includes('*') ? '*' : ALLOWED_ORIGINS,
   methods: ['GET','POST','PUT','DELETE','OPTIONS'],
@@ -53,6 +54,10 @@ app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  // API ตอบเป็น JSON อย่างเดียว ไม่ต้องรันสคริปต์หรือถูกฝังในเว็บอื่น
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   next();
 });
 app.use(express.json({ limit: '200kb' }));
@@ -161,9 +166,14 @@ function auth(req, res, next) {
   catch { res.status(401).json({ error: 'Invalid token' }); }
 }
 
-function adminOnly(req, res, next) {
-  if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
-  next();
+// เช็กสิทธิ์ admin จากฐานข้อมูลทุกครั้ง (ไม่เชื่อ role ใน token อย่างเดียว — ถ้าถอดสิทธิ์แล้วมีผลทันที)
+async function adminOnly(req, res, next) {
+  try {
+    if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
+    const u = await User.findById(req.user.id).select('role').lean();
+    if (!u || u.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
+    next();
+  } catch { res.status(403).json({ error: 'Admin only' }); }
 }
 
 // ===== GOOGLE LOGIN =====
