@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- ความปลอดภัย: จำกัดแหล่งที่โหลดสคริปต์/รูป/การเชื่อมต่อได้ (GitHub Pages ตั้ง header เองไม่ได้ จึงใส่เป็น meta) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com; connect-src 'self' data: blob: https://3d-printer-production.up.railway.app https://accounts.google.com https://res.cloudinary.com; frame-src https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- กันเว็บอื่นเอาหน้านี้ไปซ่อนใน iframe (clickjacking) -->
+<style id="antiClickjack">html{display:none!important}</style>
+<script>if(self===top){var a=document.getElementById('antiClickjack');a&&a.parentNode.removeChild(a);}else{try{top.location=self.location;}catch(e){}}</script>
 <title>Orca Lab × Print3DHub — รับพิมพ์ 3D ออนไลน์ ประเมินราคาทันที | FDM & SLA Resin กรุงเทพฯ</title>
 <meta name="description" content="รับพิมพ์งาน 3D ออนไลน์ อัปโหลดไฟล์ STL, STEP, 3MF แล้วรู้ราคาทันทีจากการ slice จริง รองรับ PLA, PETG, ASA, TPU และ SLA Resin จัดส่งทั่วไทยทางไปรษณีย์">
 <link rel="canonical" href="https://print3dhub.net/">
@@ -27,17 +33,16 @@
 <link rel="manifest" href="/site.webmanifest">
 <!-- Performance -->
 <link rel="preconnect" href="https://3d-printer-production.up.railway.app" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ฟอนต์โหลดแบบไม่บล็อกหน้า: ถ้า Google Fonts ช้า/ถูกบล็อก หน้ายังขึ้นและปุ่มยังกดได้ -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
 <script>try{if(localStorage.getItem('orca_theme')==='orange')document.documentElement.setAttribute('data-theme','orange')}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=e420cca6">
-<link rel="stylesheet" href="css/theme-orange.css?v=e420cca6">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="js/app.js?v=e420cca6"></script>
+<link rel="stylesheet" href="css/style.css?v=d07f2321">
+<link rel="stylesheet" href="css/theme-orange.css?v=d07f2321">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="js/app.js?v=d07f2321"></script>
 <script type="application/ld+json">
 [
  {
@@ -217,6 +222,7 @@
       <a href="#how-section">วิธีใช้งาน</a>
       <a href="https://line.me/ti/p/zMjFtLkalt" target="_blank" rel="noopener">LINE</a>
       <a href="tel:0876183448">โทร 087-618-3448</a>
+      <a href="privacy.html">นโยบายความเป็นส่วนตัว</a>
     </nav>
     © <span id="footer-year">2026</span> Orca Lab × Print3DHub — บริการพิมพ์ 3D ออนไลน์ครบวงจร · ใกล้ MRT บางอ้อ กรุงเทพฯ
   </footer>
@@ -250,7 +256,7 @@
       <div id="auth-error" style="display:none;margin-top:12px;color:var(--red);font-size:13px"></div>
 
       <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
-        การเข้าสู่ระบบถือว่าคุณยอมรับเงื่อนไขการใช้งาน
+        การเข้าสู่ระบบถือว่าคุณรับทราบ<a href="privacy.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a>
       </div>
     </div>
     <button id="auth-back" class="auth-back" onclick="backFromLogin()" style="display:none">← กลับไปหน้าคำนวณราคา (โมเดลยังอยู่)</button>
@@ -637,6 +643,7 @@
       <div id="ship-note" style="font-size:12px;color:var(--muted);margin-top:-8px;padding:8px 10px;background:var(--surface);border-radius:6px;line-height:1.6"><i class="ic ic-bike" aria-hidden="true"></i> อยู่ใกล้ <strong style="color:var(--text)">MRT บางอ้อ</strong>? ต้องการส่ง Grab ทักมาคุยก่อนสั่งได้ที่ <a href="https://line.me/ti/p/zMjFtLkalt" target="_blank" rel="noopener" class="tap-link" style="color:#047a3a;font-weight:600">LINE</a> หรือโทร <a href="tel:0876183448" class="tap-link" style="color:var(--om,var(--orange));font-weight:600">087-618-3448</a></div>
       <div class="fg"><label for="o-payment">วิธีชำระเงิน</label><select id="o-payment" onchange="updatePaymentDisplay()"><option value="bank">โอนผ่านธนาคาร</option><option value="promptpay">PromptPay</option></select></div>
       <div class="fg"><label for="o-note2">หมายเหตุ</label><textarea id="o-note2" style="min-height:60px" placeholder="หมายเหตุการจัดส่ง"></textarea></div>
+      <p style="font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.6">ชื่อ เบอร์โทร และที่อยู่ใช้เพื่อจัดส่งงานนี้เท่านั้น — อ่าน<a href="privacy.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p>
       <button class="submit-btn" onclick="submitOrder()">ยืนยันคำสั่งซื้อ ฿<span id="final-btn">0</span></button>
     </div>
     <div id="order-success" style="display:none">

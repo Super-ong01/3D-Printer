@@ -238,7 +238,9 @@ async function apiCall(method, path, body){
   if(!r.ok) throw new Error(data.error || 'API error');
   return data;
 }
-let adminSettings=JSON.parse(localStorage.getItem('p3d_admin')||'{}');
+// สำเนาการตั้งค่าร้าน (ราคา/วัสดุ) ไว้แสดงผลเร็ว ๆ เท่านั้น — ราคาและสิทธิ์จริงเซิร์ฟเวอร์ตรวจเองทุกครั้ง
+try{localStorage.removeItem('p3d_admin');}catch(e){}
+let adminSettings=JSON.parse(localStorage.getItem('p3d_settings_cache')||'{}');
 let orders=[];
 let quotes=JSON.parse(localStorage.getItem('p3d_quotes')||'[]');
 let addresses=JSON.parse(localStorage.getItem('p3d_addrs')||'[]');
@@ -267,7 +269,7 @@ applyAdminSettingsDefaults(adminSettings);
 fetch(API+'/settings/admin').then(r=>r.json()).then(data=>{
   if(data&&Object.keys(data).length>0){
     adminSettings=applyAdminSettingsDefaults(data);
-    localStorage.setItem('p3d_admin',JSON.stringify(adminSettings));
+    localStorage.setItem('p3d_settings_cache',JSON.stringify(adminSettings));
     buildMaterialGrid();buildColorRow();recalc();
     // อัปเดต landing material grid จาก adminSettings
     const desc={PLA:'FDM — ราคาประหยัด',PETG:'FDM — ทนกว่า ใช้งานจริง',ASA:'FDM — ทนแดด UV',TPU:'FDM — ยืดหยุ่น',Standard:'SLA — ละเอียดสูง ผิวเรียบ','H-Clear':'SLA — โปร่งใส','ABS-Like':'SLA — ทนความร้อน',Tough:'SLA — แข็งแรงพิเศษ'};
@@ -407,9 +409,9 @@ function _showNo3D(){
 function initViewer(){
   const canvas=document.getElementById('viewer-canvas');
   if(typeof THREE==='undefined'){
-    // cdnjs ถูกบล็อก/ช้า → ลองโหลด three.js จาก jsDelivr อีกที่หนึ่ง
+    // three.js ยังไม่มา (เช่น โหลดช้า) → ลองโหลดไฟล์ในเว็บอีกครั้ง
     if(!initViewer._retry){ initViewer._retry=true;
-      const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+      const s=document.createElement('script'); s.src='vendor/three.min.js';
       s.onload=()=>{ _safe('viewer-retry',initViewer); };
       s.onerror=_showNo3D; document.head.appendChild(s);
       return; }
@@ -850,7 +852,7 @@ function generatePromptPayQR(amount){
   function loadAndRender(){
     if(window._qrgen){renderQR(window._qrgen,finalPayload);return;}
     const s=document.createElement('script');
-    s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+    s.src='vendor/qrcode.js';
     s.onload=()=>{window._qrgen=true;renderQR(true,finalPayload);};
     s.onerror=()=>renderQRFallback(finalPayload);
     document.head.appendChild(s);
@@ -1435,7 +1437,7 @@ function deleteColor(hex){
 function toggleSetting(key){if(key==='fdm')adminSettings.fdmEnabled=!adminSettings.fdmEnabled;else adminSettings.slaEnabled=!adminSettings.slaEnabled;saveAdminSettings();renderMaterialToggles();}
 function saveAdminSettings(){
   adminSettings.timeRate=parseInt(document.getElementById('adm-time-rate')?.value||40);
-  localStorage.setItem('p3d_admin',JSON.stringify(adminSettings));
+  localStorage.setItem('p3d_settings_cache',JSON.stringify(adminSettings));
   // save ผ่าน API เพื่อให้ user ทุกคนเห็น settings เดียวกัน
   apiCall('PUT','/settings/admin',adminSettings).catch(e=>console.warn('save settings:',e.message));
   buildMaterialGrid();buildColorRow();recalc();
@@ -1803,7 +1805,7 @@ async function uploadFileToCloud(m){
 }
 
 /* ============ STEP → STL (OpenCascade WASM, โหลดเฉพาะตอนมีไฟล์ STEP) ============ */
-const OCCT_BASE='https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/';
+const OCCT_BASE='vendor/occt/'; // เก็บไว้ในเว็บเอง ไม่พึ่ง CDN (กันไฟล์ถูกแก้ระหว่างทาง/ถูกบล็อก)
 let _occtPromise=null;
 // แสดงสถานะกลางจอตัวโชว์โมเดล — pct: ตัวเลข 0-100, 'busy' = แถบวิ่ง, null = ไม่มีแถบ
 function setViewerStatus(text,pct=null,sub=''){
@@ -1831,19 +1833,27 @@ async function fetchWithProgress(url,onPct){
   for(;;){const {done,value}=await reader.read(); if(done)break; chunks.push(value); got+=value.length; onPct(Math.min(99,got/Math.max(total,got)*100));}
   const out=new Uint8Array(got); let o=0; for(const c of chunks){out.set(c,o);o+=c.length;} return out;
 }
+// ตัวอ่าน STEP ทำงานใน Web Worker (ดู vendor/occt/step-worker.js) — หน้าเว็บไม่ค้างระหว่างอ่าน และใช้ CSP เข้มได้
+let _occtWorker=null,_occtSeq=0;const _occtWait={};
+function _occtCall(msg,transfer){
+  return new Promise((res,rej)=>{const id=++_occtSeq;_occtWait[id]={res,rej};_occtWorker.postMessage({...msg,id},transfer||[]);});
+}
 function loadOcct(onPct){
   if(_occtPromise) return _occtPromise;
   _occtPromise=(async()=>{
-    await new Promise((res,rej)=>{
-      if(window.occtimportjs) return res();
-      const s=document.createElement('script'); s.src=OCCT_BASE+'occt-import-js.js';
-      s.onload=res; s.onerror=()=>rej(new Error('โหลดตัวอ่านไฟล์ STEP ไม่สำเร็จ'));
-      document.head.appendChild(s);
-    });
+    _occtWorker=new Worker(OCCT_BASE+'step-worker.js');
+    _occtWorker.onmessage=ev=>{const w=_occtWait[ev.data.id];if(!w)return;delete _occtWait[ev.data.id];ev.data.ok||ev.data.meshes?w.res(ev.data):w.rej(new Error(ev.data.error||'อ่านไฟล์ STEP ไม่สำเร็จ'));};
+    _occtWorker.onerror=ev=>{Object.values(_occtWait).forEach(w=>w.rej(new Error('โหลดตัวอ่านไฟล์ STEP ไม่สำเร็จ')));};
     let wasmBinary=null;
     try{ wasmBinary=await fetchWithProgress(OCCT_BASE+'occt-import-js.wasm',p=>onPct&&onPct(p)); }catch(e){ console.warn('[STEP] wasm progress fetch failed, fallback',e); }
-    return occtimportjs(wasmBinary?{wasmBinary,locateFile:f=>OCCT_BASE+f}:{locateFile:f=>OCCT_BASE+f});
-  })().catch(e=>{_occtPromise=null;throw e;});
+    await _occtCall({type:'init',wasmBinary},wasmBinary?[wasmBinary.buffer]:[]);
+    return {
+      ReadStepFile:async(bytes,params)=>{
+        const r=await _occtCall({type:'read',buffer:bytes.buffer,params},[bytes.buffer]);
+        return {success:r.ok,meshes:(r.meshes||[]).map(m=>({attributes:{position:{array:m.position}},index:{array:m.index}}))};
+      }
+    };
+  })().catch(e=>{_occtPromise=null;if(_occtWorker){_occtWorker.terminate();_occtWorker=null;}throw e;});
   return _occtPromise;
 }
 async function stepToSTL(arrayBuffer,fname=''){
@@ -1852,9 +1862,9 @@ async function stepToSTL(arrayBuffer,fname=''){
   setViewerStatus('กำลังเตรียมตัวแปลงไฟล์ STEP',firstTime?0:'busy',firstTime?'ครั้งแรกต้องดาวน์โหลดตัวแปลงประมาณ 7.6 MB ครั้งต่อไปจะเร็วขึ้น':'');
   const occt=await loadOcct(p=>setViewerStatus('กำลังดาวน์โหลดตัวแปลงไฟล์ STEP',p,'ครั้งแรกต้องดาวน์โหลดประมาณ 7.6 MB ครั้งต่อไปจะเร็วขึ้น'));
   const mb=(arrayBuffer.byteLength/1048576).toFixed(1);
-  setViewerStatus(`กำลังอ่านโมเดล ${label}`,'busy',`ไฟล์ ${mb} MB — ไฟล์ใหญ่หรือมีหลายชิ้นอาจใช้เวลาสักครู่ หน้าจออาจนิ่งไปชั่วขณะ ไม่ได้ค้างนะครับ`);
+  setViewerStatus(`กำลังอ่านโมเดล ${label}`,'busy',`ไฟล์ ${mb} MB — ไฟล์ใหญ่หรือมีหลายชิ้นอาจใช้เวลาสักครู่ ไม่ได้ค้างนะครับ`);
   await nextPaint(); // ให้ข้อความขึ้นจอก่อนเริ่มอ่าน (ตอนอ่านเบราว์เซอร์จะไม่ว่างอัปเดตหน้าจอ)
-  const res=occt.ReadStepFile(new Uint8Array(arrayBuffer),{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.001,angularDeflection:0.5});
+  const res=await occt.ReadStepFile(new Uint8Array(arrayBuffer.slice(0)),{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.001,angularDeflection:0.5});
   if(!res||!res.success||!res.meshes?.length) throw new Error('STEP ไม่มีรูปทรงที่อ่านได้');
   setViewerStatus('กำลังสร้างพรีวิว 3D','busy');
   await nextPaint();
@@ -1878,7 +1888,7 @@ async function stepToSTL(arrayBuffer,fname=''){
 }
 
 /* ============ 3MF → STL (fflate unzip + อ่าน XML) ============ */
-const FFLATE_URL='https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js';
+const FFLATE_URL='vendor/fflate.js';
 let _fflatePromise=null;
 function loadFflate(){
   if(window.fflate) return Promise.resolve(window.fflate);
