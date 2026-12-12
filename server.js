@@ -697,7 +697,13 @@ async function runSlice(inputFile, { layer, infill, scale_x, scale_y, scale_z, s
     const infillPct = Math.round(num(infill, 0, 100, 25));
     const sx = num(scale_x, 0.01, 20, 1), sy = num(scale_y, 0.01, 20, 1), sz = num(scale_z, 0.01, 20, 1);
     const useSupport = support_material==='1'||support_material==='true';
-    const args = ['--export-gcode', '--layer-height', layerH, '--fill-density', `${infillPct}%`, '--fill-pattern', 'grid'];
+    // ขนาดฐานพิมพ์จริงของเครื่อง (Bambu P1P 256×256×256) — ถ้าไม่ระบุ PrusaSlicer ใช้ฐาน 200×200 ค่าเริ่มต้น
+    // แล้วโมเดลที่กว้างเกิน ~200 มม. จะ error "Objects could not fit on the bed" (โดยเฉพาะตอนเปิด support)
+    // วางกลางฐานเองและไม่ให้ slicer จัดเรียง (arrange) ใหม่
+    const args = ['--export-gcode',
+      '--bed-shape', `0x0,${BED_MM}x0,${BED_MM}x${BED_MM},0x${BED_MM}`, '--max-print-height', String(BED_MM),
+      '--center', `${BED_MM/2},${BED_MM/2}`, '--dont-arrange',
+      '--layer-height', layerH, '--fill-density', `${infillPct}%`, '--fill-pattern', 'grid'];
     if (useSupport) args.push('--support-material', '--support-material-auto', '--support-material-threshold', '45');
     if (sx!==1||sy!==1||sz!==1) args.push('--scale', `${sx*100},${sy*100},${sz*100}`);
     args.push('--output', gcodeFile, inputFile);
@@ -735,7 +741,8 @@ function parseGcode(gcodeFile, infill='25') {
 }
 
 const SLICER_BIN = process.env.SLICER_BIN || 'prusa-slicer';
-function runCommand(bin,args,timeout=60000){return new Promise((res,rej)=>execFile(bin,args,{timeout,maxBuffer:10*1024*1024},(e,out,err)=>{if(e){console.error('[slicer]',(err||e.message).slice(0,2000));return rej(new Error('ไม่สามารถ slice ไฟล์ได้ — ตรวจสอบว่าไฟล์โมเดลถูกต้อง'));}res(out);}));}
+const BED_MM = 256; // ฐานพิมพ์ Bambu P1P (เว็บจำกัดขนาดโมเดลไว้ที่ 245 มม. เผื่อขอบ)
+function runCommand(bin,args,timeout=60000){return new Promise((res,rej)=>execFile(bin,args,{timeout,maxBuffer:10*1024*1024},(e,out,err)=>{if(e){const msg=(err||e.message||'');console.error('[slicer]',msg.slice(-2000));if(e.killed)return rej(new Error('โมเดลนี้ใช้เวลาคำนวณนานเกินไป — ลองปิด support หรือลดความละเอียด แล้วกดคำนวณใหม่'));if(/could not fit|outside.*(print|bed)/i.test(msg))return rej(new Error('โมเดลใหญ่เกินฐานพิมพ์ (สูงสุด 245 × 245 × 245 มม.) — ลดขนาดแล้วลองใหม่'));return rej(new Error('ไม่สามารถ slice ไฟล์ได้ — ตรวจสอบว่าไฟล์โมเดลถูกต้อง'));}res(out);}));}
 function parseTimeStr(s){let h=0,m=0,sec=0;const hm=s.match(/(\d+)h/);if(hm)h=+hm[1];const mm=s.match(/(\d+)m/);if(mm)m=+mm[1];const sm=s.match(/(\d+)s/);if(sm)sec=+sm[1];return h+m/60+sec/3600;}
 function formatSecs(t){const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;return[h&&`${h}h`,m&&`${m}m`,`${s}s`].filter(Boolean).join(' ');}
 
