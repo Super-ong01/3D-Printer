@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com; connect-src 'self' data: blob: https://3d-printer-production.up.railway.app https://accounts.google.com https://res.cloudinary.com; frame-src https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com; connect-src 'self' data: blob: https://3d-printer-production.up.railway.app https://accounts.google.com https://res.cloudinary.com https://cloudflareinsights.com; frame-src https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>นโยบายความเป็นส่วนตัว — Orca Lab × Print3DHub</title>
 <meta name="description" content="นโยบายความเป็นส่วนตัวของ Orca Lab × Print3DHub บริการพิมพ์ 3D ออนไลน์">
@@ -47,14 +47,14 @@ table{border-collapse:collapse;width:100%;font-size:15px} td,th{border:1px solid
 <tr><td>สลิปการโอนเงิน และประวัติคำสั่งซื้อ/ใบเสนอราคา</td><td>เมื่อคุณชำระเงินหรือบันทึกใบเสนอราคา</td><td>ตรวจสอบการชำระเงิน ติดตามสถานะ และเป็นหลักฐานทางบัญชี</td></tr>
 <tr><td>การตั้งค่าในเบราว์เซอร์ (ธีมสี ข้อมูลการเข้าสู่ระบบ)</td><td>เมื่อใช้เว็บ</td><td>ให้เว็บจำการตั้งค่าและคงสถานะเข้าสู่ระบบ</td></tr>
 </table></div>
-<p>ไฟล์ที่อัปโหลดเพียงเพื่อดูราคาโดยไม่ได้เข้าสู่ระบบ จะถูกส่งไปคำนวณราคาแล้วไม่ถูกบันทึกไว้กับบัญชีใด เราไม่ใช้คุกกี้โฆษณาหรือเครื่องมือติดตามของบุคคลที่สาม</p>
+<p>ไฟล์ที่อัปโหลดเพียงเพื่อดูราคาโดยไม่ได้เข้าสู่ระบบ จะถูกส่งไปคำนวณราคาแล้วไม่ถูกบันทึกไว้กับบัญชีใด เราไม่ใช้คุกกี้โฆษณา และไม่ติดตามคุณข้ามเว็บไซต์ เราใช้ Cloudflare Web Analytics นับจำนวนผู้เข้าชมแบบไม่ใช้คุกกี้และไม่ระบุตัวบุคคล เพื่อดูว่าหน้าไหนมีคนเข้าชมมากน้อยแค่ไหน</p>
 
 <h2>3. ฐานทางกฎหมาย</h2>
 <p>เราประมวลผลข้อมูลเพื่อปฏิบัติตามสัญญาให้บริการพิมพ์และจัดส่ง (มาตรา 24(3)) และเพื่อปฏิบัติตามกฎหมาย เช่น การเก็บหลักฐานทางบัญชีและภาษี (มาตรา 24(6))</p>
 
 <h2>4. ผู้ที่เราส่งข้อมูลให้</h2>
 <ul>
-<li>ผู้ให้บริการระบบที่เราใช้ ได้แก่ Google (เข้าสู่ระบบ), Railway (เซิร์ฟเวอร์), MongoDB Atlas (ฐานข้อมูล), Cloudinary (เก็บไฟล์และสลิป) และ LINE (แจ้งเตือนคำสั่งซื้อใหม่ไปยังร้าน) ผู้ให้บริการบางรายเก็บข้อมูลบนเซิร์ฟเวอร์นอกประเทศไทย ซึ่งมีมาตรการรักษาความปลอดภัยตามมาตรฐานสากล</li>
+<li>ผู้ให้บริการระบบที่เราใช้ ได้แก่ Google (เข้าสู่ระบบ), Railway (เซิร์ฟเวอร์), MongoDB Atlas (ฐานข้อมูล), Cloudinary (เก็บไฟล์และสลิป), Cloudflare (เครือข่ายเว็บและสถิติผู้เข้าชม) และ LINE (แจ้งเตือนคำสั่งซื้อใหม่ไปยังร้าน) ผู้ให้บริการบางรายเก็บข้อมูลบนเซิร์ฟเวอร์นอกประเทศไทย ซึ่งมีมาตรการรักษาความปลอดภัยตามมาตรฐานสากล</li>
 <li>บริษัทขนส่ง (เช่น ไปรษณีย์ไทย) ได้รับเฉพาะชื่อ ที่อยู่ และเบอร์โทรเพื่อจัดส่ง</li>
 </ul>
 <p>เราไม่ขายหรือให้เช่าข้อมูลส่วนบุคคลของคุณ</p>
